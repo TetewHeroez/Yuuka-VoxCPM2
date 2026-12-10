@@ -1,0 +1,24 @@
+{"id":"intro","language":"ja","text":"今日は、図を使って数学の問題を解きます。","style":"neutral"}
+{"id":"intro","language":"id","text":"Hari ini kita akan menyelesaikan soal matematika dengan bantuan gambar.","style":"neutral"}
+{"id":"fractions","language":"ja","text":"まず、四分の一と二分の一の分母をそろえましょう。","style":"calm_explanatory"}
+{"id":"fractions","language":"id","text":"Pertama, mari kita samakan penyebut satu per empat dan satu per dua.","style":"calm_explanatory"}
+{"id":"area_question","language":"ja","text":"底辺が八センチ、高さが五センチなら、三角形の面積はいくつですか？","style":"curious"}
+{"id":"area_question","language":"id","text":"Kalau alasnya delapan sentimeter dan tingginya lima sentimeter, berapa luas segitiganya?","style":"curious"}
+{"id":"equation","language":"ja","text":"両辺から三を引くと、二エックスは十二になります。したがって、エックスは六です。","style":"serious"}
+{"id":"equation","language":"id","text":"Jika kedua ruas dikurangi tiga, dua eks sama dengan dua belas. Jadi, eks sama dengan enam.","style":"serious"}
+{"id":"reaction_neutral","language":"ja","text":"あっ、そういうことだったんですね。","style":"neutral"}
+{"id":"reaction_neutral","language":"id","text":"Oh, begitu rupanya.","style":"neutral"}
+{"id":"reaction_calm","language":"ja","text":"あっ、そういうことだったんですね。","style":"calm_explanatory"}
+{"id":"reaction_calm","language":"id","text":"Oh, begitu rupanya.","style":"calm_explanatory"}
+{"id":"reaction_serious","language":"ja","text":"あっ、そういうことだったんですね。","style":"serious"}
+{"id":"reaction_serious","language":"id","text":"Oh, begitu rupanya.","style":"serious"}
+{"id":"reaction_curious","language":"ja","text":"あっ、そういうことだったんですね。","style":"curious"}
+{"id":"reaction_curious","language":"id","text":"Oh, begitu rupanya.","style":"curious"}
+{"id":"reaction_surprised","language":"ja","text":"あっ、そういうことだったんですね。","style":"surprised"}
+{"id":"reaction_surprised","language":"id","text":"Oh, begitu rupanya.","style":"surprised"}
+{"id":"reaction_embarrassed","language":"ja","text":"あっ、そういうことだったんですね。","style":"embarrassed"}
+{"id":"reaction_embarrassed","language":"id","text":"Oh, begitu rupanya.","style":"embarrassed"}
+{"id":"reaction_tsundere","language":"ja","text":"あっ、そういうことだったんですね。","style":"tsundere"}
+{"id":"reaction_tsundere","language":"id","text":"Oh, begitu rupanya.","style":"tsundere"}
+{"id":"reaction_excited","language":"ja","text":"あっ、そういうことだったんですね。","style":"excited"}
+{"id":"reaction_excited","language":"id","text":"Oh, begitu rupanya.","style":"excited"}

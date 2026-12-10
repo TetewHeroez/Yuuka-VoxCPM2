@@ -1,0 +1,76 @@
+# Dataset, experiments, and local upstream checkouts
+/data/
+/models/
+/experiments/
+/external/
+/Hayase_Yuuka_JP/
+/Hayase_Yuuka_JP.list
+/voice-test/
+/checkpoints/
+/outputs/
+/runs/
+/logs/
+
+# Audio, video, and packaged artifacts
+*.aac
+*.aif
+*.aiff
+*.flac
+*.m4a
+*.mp3
+*.ogg
+*.opus
+*.wav
+*.wma
+*.mkv
+*.mp4
+*.webm
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# Model weights
+*.bin
+*.ckpt
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.safetensors
+
+# Python environments, build output, and caches
+.venv/
+.venv-*/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+/build/
+/dist/
+
+# Local configuration, credentials, and logs
+.env
+.env.*
+!.env.example
+.aws/
+.agents/
+.codex/
+.idea/
+.vscode/
+*.key
+*.pem
+*.pfx
+*.p12
+*.log
+
+# Operating system metadata
+.DS_Store
+Desktop.ini
+Thumbs.db
