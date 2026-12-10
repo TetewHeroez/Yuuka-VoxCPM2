@@ -1,7 +1,10 @@
 # Dataset, experiments, and local upstream checkouts
 /data/
 /models/
-/experiments/
+/experiments/*
+!/experiments/audio_source_comparison/
+/experiments/audio_source_comparison/*
+!/experiments/audio_source_comparison/comparison_report.md
 /external/
 /Hayase_Yuuka_JP/
 /Hayase_Yuuka_JP.list

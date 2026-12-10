@@ -11,6 +11,8 @@ from dataclasses import asdict
 from importlib.metadata import version
 from pathlib import Path
 
+from asmr_source import DEFAULT_ASMR_CONFIG, load_asmr_source
+
 
 REVIEW_VERSION = 2
 
@@ -18,7 +20,8 @@ REVIEW_VERSION = 2
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path, default=Path("data"))
-    parser.add_argument("--input", type=Path, default=Path("raw/asmr/Yuuka_ASMR_master_working.wav"))
+    parser.add_argument("--config", type=Path, default=DEFAULT_ASMR_CONFIG, help="ASMR source configuration")
+    parser.add_argument("--input", type=Path, help="Override the working WAV from the ASMR configuration")
     parser.add_argument("--output-dir", type=Path, required=True, help="Draft directory under the dataset root")
     parser.add_argument("--start", type=float, default=0, help="Start in master WAV seconds")
     parser.add_argument("--end", type=float, help="End in master WAV seconds, defaults to EOF")
@@ -193,7 +196,13 @@ def run(options):
     from detect_asmr_speech import OPTIONS, SAMPLE_RATE, detect_speech
 
     root = options.dataset_root.resolve()
-    source = (root / options.input).resolve()
+    if options.input is None:
+        selection = load_asmr_source(root, options.config)
+        if not selection.primary_asmr_source.is_file():
+            raise FileNotFoundError(f"Missing configured ASMR source: {selection.primary_asmr_source}")
+        source = selection.working_master
+    else:
+        source = (root / options.input).resolve()
     output = (root / options.output_dir).resolve()
     if not source.is_relative_to(root) or not output.is_relative_to(root):
         raise ValueError("Input and output must be inside the dataset root")

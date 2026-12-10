@@ -34,3 +34,4 @@ Untuk inferensi dan training VoxCPM2, jalankan preflight di PC kampus, pilih bui
 - [Panduan dataset dan deployment](docs/deploy-kampus.md)
 - [Spesifikasi proyek](PRD.md)
 - [Benchmark Jepang dan Indonesia](configs/voxcpm2/benchmark.jsonl)
+- [Perbandingan sumber ASMR](experiments/audio_source_comparison/comparison_report.md)

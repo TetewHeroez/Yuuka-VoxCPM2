@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind A/B ASMR Yuuka</title>
+<style>
+body { max-width: 45rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; }
+fieldset { margin: 1rem 0; padding: 1rem; }
+label { display: flex; align-items: center; gap: .75rem; margin: .4rem 0; }
+audio { width: min(90%, 25rem); }
+select { margin-left: auto; }
+button, select, textarea { font: inherit; }
+</style>
+<main>
+<h1>Blind A/B ASMR Yuuka</h1>
+<p>Pakai headphone dan volume yang sama. Dengarkan A dan B pada tiap pasangan.
+Pilih “Sama” jika perbedaannya kurang jelas. Isi penilaian sebelum membaca laporan pengukuran.</p>
+<form>
+<!-- pairs -->
+<button>Unduh penilaian</button>
+</form>
+</main>
+<script>
+const players = [...document.querySelectorAll("audio")];
+for (const player of players) {
+  player.addEventListener("play", () => {
+    for (const other of players) if (other !== player) other.pause();
+  });
+}
+document.querySelector("form").addEventListener("submit", event => {
+  event.preventDefault();
+  const pairs = [...document.querySelectorAll("fieldset")].map(field => {
+    const row = {id: field.dataset.pair};
+    for (const input of field.querySelectorAll("select, textarea")) row[input.name] = input.value;
+    return row;
+  });
+  const blob = new Blob([JSON.stringify({pairs}, null, 2) + "\n"], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "listening_ratings.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+</script>
+</html>

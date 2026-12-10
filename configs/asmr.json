@@ -1,0 +1,5 @@
+{
+  "primary_asmr_source": "raw/asmr/Yuuka_ASMR.m4a",
+  "working_master": "raw/asmr/Yuuka_ASMR_master_working.wav",
+  "transcription_dir": "transcripts/asmr/master_vad_asr"
+}

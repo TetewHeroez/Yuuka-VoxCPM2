@@ -35,7 +35,9 @@ Export menulis `train.jsonl`, `val.jsonl`, `test.jsonl`, dan `references.json` k
 
 Sumber rekaman ASMR. [Hayase Yuuka ASMR di Bilibili](https://www.bilibili.com/en/video/BV18G411p78j/)
 
-Gunakan `faster-whisper` dengan model lokal atau cache yang sudah tersedia. Draft di laptop memakai `faster-whisper 1.2.1` dan model `medium` pada CPU int8. Di PC baru, salin model ASR secara terpisah dan berikan path direktorinya ke `--model`. `--input` dan `--output-dir` relatif terhadap dataset root. Secara default, sumbernya adalah `raw/asmr/Yuuka_ASMR_master_working.wav`.
+Sumber utama adalah `raw/asmr/Yuuka_ASMR.m4a`. Skrip memakai WAV master pasangannya untuk menjaga timestamp. Path sumber, master kerja, dan draft transkripsi relatif terhadap dataset root. [Konfigurasi ASMR](../configs/asmr.json)
+
+Gunakan `faster-whisper` dengan model lokal atau cache yang sudah tersedia. Draft di laptop memakai `faster-whisper 1.2.1` dan model `medium` pada CPU int8. Di PC baru, salin model ASR secara terpisah dan berikan path direktorinya ke `--model` jika menjalankan transkripsi baru. Opsi `--input` dapat mengganti master kerja, dan `--output-dir` menentukan direktori draft relatif terhadap dataset root.
 
 ```sh
 python scripts/transcribe_asmr.py --dataset-root data --output-dir transcripts/asmr/master_vad --vad-only
@@ -46,6 +48,22 @@ python scripts/transcribe_asmr.py --dataset-root data --output-dir transcripts/a
 Tanpa `--start` dan `--end`, rentang pemeriksaan mencakup WAV master. Gunakan direktori baru untuk konfigurasi baru. Ulangi perintah yang sama untuk melanjutkan run dari jendela yang sudah tersimpan. File `window_*.json` menyimpan timestamp segmen dan kata dalam detik dari awal master. `review.csv` merangkum draft. Simpan koreksi manusia dalam salinan terpisah. Dengarkan kembali batas segmen dan cek teks, terutama untuk bisikan, napas, dan jeda panjang. Mode `--vad-filter` mempercepat pengerjaan dengan melewati wilayah di luar deteksi dan bisa melewatkan bisikan pelan. Untuk mengecek wilayah tersebut, gunakan rentang `--start` dan `--end` tanpa filter di direktori baru, seperti pada pilot. Kandidat ASMR dikerjakan terpisah dari manifest rekaman game.
 
 Pemeriksaan timebase membandingkan 13 cuplikan dua detik dari WAV master dan `Yuuka_ASMR.m4a` pada 1–6.792 detik. Pergeseran terukur terbesar adalah sekitar 13 ms. Pakai timestamp master untuk review ucapan dan koreksi batas secara manual jika pemotongan membutuhkan presisi lebih tinggi.
+
+### Segmentasi dan manifest ASMR
+
+Gunakan draft `master_vad_asr` dari master terpilih untuk membuat salinan klip mono PCM16 pada 16 kHz.
+
+```sh
+python scripts/prepare_asmr_dataset.py --dataset-root data segment
+```
+
+Periksa klip dan transkrip melalui `data/processed/asmr/inventory.csv` dan isi `review.csv` di folder yang sama. Gunakan `train`, `val`, `test`, atau `exclude` sebagai keputusan. Isi `corrected_text` jika teks perlu diperbaiki. Biarkan keputusan kosong untuk klip yang masih perlu diperiksa.
+
+```sh
+python scripts/prepare_asmr_dataset.py --dataset-root data export
+```
+
+Untuk percobaan khusus ASMR, berikan manifest terverifikasi dari `data/processed/asmr/manifests/` melalui `--train-manifest` dan `--val-manifest` saat menyiapkan training. Gunakan benchmark Jepang dan Indonesia saat mengevaluasi pengaruh adaptasi.
 
 ## 3. Inventaris PC kampus dan instalasi
 
