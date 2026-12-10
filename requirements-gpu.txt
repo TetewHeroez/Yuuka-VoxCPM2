@@ -1,4 +1,4 @@
-# From the repo root, after installing the matching torch, torchaudio, and torchcodec.
+# VoxCPM2 GPU dependencies. Install matching torch, torchaudio, and torchcodec first.
 # Clone the pinned OpenBMB checkout into external/VoxCPM as documented.
 -e ./external/VoxCPM
 tensorboardX

@@ -10,9 +10,11 @@ Proyek eksperimen TTS Jepang dan Indonesia berbasis VoxCPM2 untuk Yuuka Mathwife
 
 Simpan audio dan transkrip di `data/`, bobot model di `models/`, serta checkpoint dan hasil run di `experiments/`. Panduan deployment menjelaskan struktur folder yang dibaca skrip.
 
-## Lingkungan Python di PC tujuan
+## Setup Python
 
-Setelah clone, buat ulang `.venv` dari Python 3.11 di PC tujuan. Virtual environment memakai path Python dan paket biner dari mesin yang membuatnya. [Dokumentasi Python venv](https://docs.python.org/3.11/library/venv.html)
+Setelah clone, buat `.venv` dengan Python 3.11. Virtual environment memakai path Python dan paket biner dari mesin yang membuatnya. [Dokumentasi Python venv](https://docs.python.org/3.11/library/venv.html)
+
+Gunakan `requirements.txt` untuk preprocessing dan transkripsi CPU.
 
 **Windows PowerShell**
 
@@ -28,11 +30,11 @@ python3.11 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt
 ```
 
-Requirements CPU mencakup audit dataset dan transkripsi ASMR. Pindahkan `data/` utuh untuk melanjutkan pekerjaan dari hasil yang sudah ada. Transkripsi offline baru juga membutuhkan model faster-whisper lokal atau cache yang tersedia. [Panduan migrasi PC](docs/deploy-kampus.md#memindahkan-workspace-ke-pc-kampus)
+Pindahkan `data/` utuh untuk melanjutkan pekerjaan di komputer lain. Transkripsi offline baru juga membutuhkan model faster-whisper lokal atau cache yang tersedia. [Panduan migrasi](docs/deployment.md#memindahkan-workspace)
 
-Untuk inferensi dan training VoxCPM2, jalankan preflight di PC kampus, pilih build PyTorch sesuai perangkat, lalu gunakan `requirements-campus.txt` dalam virtual environment GPU terpisah.
+Untuk inferensi dan training VoxCPM2, jalankan preflight GPU, pasang build PyTorch sesuai perangkat, lalu gunakan `requirements-gpu.txt` di `.venv`.
 
-- [Panduan dataset dan deployment](docs/deploy-kampus.md)
+- [Panduan dataset dan deployment](docs/deployment.md)
 - [Spesifikasi proyek](PRD.md)
 - [Benchmark Jepang dan Indonesia](configs/voxcpm2/benchmark.jsonl)
 - [Perbandingan sumber ASMR](experiments/audio_source_comparison/comparison_report.md)

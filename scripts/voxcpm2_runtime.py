@@ -1,4 +1,4 @@
-"""Shared, offline checks for the campus VoxCPM2 launchers."""
+"""Shared, offline checks for the VoxCPM2 launchers."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def check_voxcpm_version() -> None:
 
 def check_cuda_device(torch, index: int, *, require_native_bfloat16: bool = False) -> None:
     if not torch.cuda.is_available():
-        raise ValueError("PyTorch must expose a campus GPU through torch.cuda")
+        raise ValueError("PyTorch must expose a GPU through torch.cuda")
     if not 0 <= index < torch.cuda.device_count():
         raise ValueError(f"GPU {index} is outside the visible device list")
     if require_native_bfloat16:

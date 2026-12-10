@@ -171,7 +171,7 @@ The development sequence must be:
 
 The first adaptation experiment should focus on speaker identity rather than teaching the foundation model a new language.
 
-Prepare both LoRA and full-parameter fine-tuning configurations. LoRA remains the first adaptation experiment when the zero-shot benchmark shows a need for it. GPU inference, zero-shot benchmarks, LoRA, and full fine-tuning run on the campus PC. The Windows laptop is used for development, dataset preparation, CPU transcription, and validation. Verify the campus hardware before choosing GPU settings or staging model weights. Obtain explicit approval before launching training. See the [campus deployment guide](docs/deploy-kampus.md).
+Prepare both LoRA and full-parameter fine-tuning configurations. LoRA remains the first adaptation experiment when the zero-shot benchmark shows a need for it. Dataset preparation, transcription, and offline validation use the CPU workflow. Verify the GPU environment before choosing settings for inference, zero-shot benchmarks, or training. Obtain explicit approval before launching training. See the [deployment guide](docs/deployment.md).
 
 ## 7. Dataset Requirements
 

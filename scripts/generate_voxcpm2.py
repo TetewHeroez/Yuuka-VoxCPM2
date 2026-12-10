@@ -230,7 +230,7 @@ def main() -> int:
     parser.add_argument("--cfg-value", type=float, default=2.0)
     parser.add_argument("--inference-timesteps", type=int, default=10)
     parser.add_argument("--max-len", type=int, default=4096)
-    parser.add_argument("--execute", action="store_true", help="Generate WAVs on the campus GPU")
+    parser.add_argument("--execute", action="store_true", help="Generate WAVs on the selected GPU")
     args = parser.parse_args()
     try:
         if not args.model_version.strip():

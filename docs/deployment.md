@@ -1,10 +1,10 @@
-# Workflow Yuuka VoxCPM2 di laptop dan PC kampus
+# Panduan dataset dan deployment Yuuka VoxCPM2
 
-Jalankan contoh dari root proyek dengan Python 3.11. Path menggunakan struktur yang sama di Windows dan Linux. Laptop menangani preprocessing, transkripsi CPU, validasi, dan preview konfigurasi. PC kampus menangani pengunduhan bobot VoxCPM2, inferensi GPU, benchmark zero-shot, serta training setelah spesifikasi perangkat diperiksa dan pemilik proyek memberi persetujuan.
+Jalankan contoh dari root proyek dengan Python 3.11. Struktur path sama di Windows dan Linux. Preprocessing, transkripsi, dan validasi berjalan di CPU. Siapkan lingkungan GPU untuk inferensi, benchmark zero-shot, dan training.
 
-## Memindahkan workspace ke PC kampus
+## Memindahkan workspace
 
-Setelah clone, salin folder berikut dari laptop sesuai kebutuhan. Perkiraan ukuran mengikuti isi workspace per 11 Desember 2026.
+Setelah clone, salin data dari workspace asal sesuai kebutuhan. Ukuran pada tabel mengikuti dataset yang dipakai dalam eksperimen proyek.
 
 | Data lokal | Tujuan di clone | Kebutuhan |
 | --- | --- | --- |
@@ -20,15 +20,15 @@ Contoh salin `data/` dari drive transfer ke root clone baru di Windows. Sesuaika
 robocopy "E:\Yuuka-VoxCPM2\data" ".\data" /E /COPY:DAT /DCOPY:DAT /R:2 /W:2
 ```
 
-Robocopy melaporkan kegagalan dengan exit code 8 ke atas. Snapshot Whisper yang dipakai di laptop ada di `%USERPROFILE%\.cache\huggingface\hub\models--Systran--faster-whisper-medium\snapshots\08e178d48790749d25932bbc082711ddcfdfbc4f`. Salin keempat file di dalamnya ke `models/faster-whisper-medium/`, termasuk `model.bin`.
+Robocopy melaporkan kegagalan dengan exit code 8 ke atas. Di Windows, snapshot Whisper yang digunakan untuk transkripsi proyek ada di `%USERPROFILE%\.cache\huggingface\hub\models--Systran--faster-whisper-medium\snapshots\08e178d48790749d25932bbc082711ddcfdfbc4f`. Salin keempat file di dalamnya ke `models/faster-whisper-medium/`, termasuk `model.bin`.
 
-Buat ulang virtual environment Python 3.11 di PC tujuan sesuai README dan jalankan preflight sebelum menyiapkan VoxCPM2. Pada saat inventaris, folder `models/` masih kosong. Ambil checkpoint VoxCPM2 di PC kampus mengikuti bagian instalasi. [Setup environment](../README.md#lingkungan-python-di-pc-tujuan)
+Buat `.venv` pada komputer tujuan dan jalankan preflight sebelum menyiapkan VoxCPM2. [Setup Python](../README.md#setup-python)
 
 ## 1. Dataset game
 
 Sumber dataset suara dalam game dan direktori transkrip. [Blue Archive Voice Data di ModelScope](https://www.modelscope.cn/datasets/Kara251/blue-archive-voice-data/tree/master/transcripts)
 
-PyAV dan NumPy tersedia melalui `requirements.txt`. Gunakan Python dari virtual environment CPU. Untuk membuatnya di PC baru, ikuti [panduan lingkungan Python](../README.md#lingkungan-python-di-pc-tujuan).
+PyAV dan NumPy tersedia melalui `requirements.txt`. Gunakan Python dari `.venv`. [Setup Python](../README.md#setup-python)
 
 ```sh
 python scripts/prepare_game_dataset.py --dataset-root data audit
@@ -60,7 +60,7 @@ Export menulis `train.jsonl`, `val.jsonl`, `test.jsonl`, dan `references.json` k
 
 Sumber utama adalah `raw/asmr/Yuuka_ASMR.m4a`. Skrip memakai WAV master pasangannya untuk menjaga timestamp. Path sumber, master kerja, dan draft transkripsi relatif terhadap dataset root. [Konfigurasi ASMR](../configs/asmr.json)
 
-Gunakan `faster-whisper` dengan model lokal atau cache yang sudah tersedia. Draft di laptop memakai `faster-whisper 1.2.1` dan model `medium` pada CPU int8. Di PC baru, salin model ASR secara terpisah dan berikan path direktorinya ke `--model` jika menjalankan transkripsi baru. Opsi `--input` dapat mengganti master kerja, dan `--output-dir` menentukan direktori draft relatif terhadap dataset root.
+Gunakan `faster-whisper` dengan model lokal atau cache. Draft proyek memakai `faster-whisper 1.2.1` dan model `medium` pada CPU int8. Untuk transkripsi baru, `--model` menerima path model lokal. Opsi `--input` dapat mengganti master kerja, dan `--output-dir` menentukan direktori draft relatif terhadap dataset root.
 
 ```sh
 python scripts/transcribe_asmr.py --dataset-root data --output-dir transcripts/asmr/master_vad --vad-only
@@ -88,7 +88,7 @@ python scripts/prepare_asmr_dataset.py --dataset-root data export
 
 Untuk percobaan khusus ASMR, berikan manifest terverifikasi dari `data/processed/asmr/manifests/` melalui `--train-manifest` dan `--val-manifest` saat menyiapkan training. Gunakan benchmark Jepang dan Indonesia saat mengevaluasi pengaruh adaptasi.
 
-## 3. Inventaris PC kampus dan instalasi
+## 3. Preflight GPU dan instalasi
 
 Mulai dengan inventaris perangkat tanpa dependensi tambahan. Jalankan perintah dari drive tempat model dan hasil eksperimen akan disimpan atau set `--disk-path` ke direktori yang sudah ada di drive tersebut.
 
@@ -96,24 +96,24 @@ Mulai dengan inventaris perangkat tanpa dependensi tambahan. Jalankan perintah d
 python scripts/hardware_preflight.py --output experiments/voxcpm2/hardware-inventory.json
 ```
 
-Periksa OS, RAM, ruang disk, GPU, VRAM, dan driver. Buat lingkungan GPU yang terpisah dengan Python 3.11 melalui `python -m venv .venv-campus`. Aktifkan dengan `.\.venv-campus\Scripts\Activate.ps1` di PowerShell atau `source .venv-campus/bin/activate` di Linux. Pasang PyTorch dan torchaudio yang cocok dengan OS dan GPU yang ditemukan. Gunakan build CUDA yang sesuai driver untuk GPU NVIDIA. Pilih TorchCodec yang cocok dengan PyTorch tersebut dan pasang shared FFmpeg libraries sesuai panduan TorchCodec. [Pilihan instalasi PyTorch](https://pytorch.org/get-started/locally/) · [Instalasi TorchCodec](https://github.com/meta-pytorch/torchcodec#installing-torchcodec)
+Periksa OS, RAM, ruang disk, GPU, VRAM, dan driver. Buat `.venv` dengan Python 3.11 melalui `python -m venv .venv` jika belum tersedia. Aktifkan dengan `.\.venv\Scripts\Activate.ps1` di PowerShell atau `source .venv/bin/activate` di Linux. Pasang PyTorch dan torchaudio yang cocok dengan OS dan GPU. Gunakan build CUDA yang sesuai driver untuk GPU NVIDIA. Pilih TorchCodec yang cocok dengan PyTorch tersebut dan pasang shared FFmpeg libraries sesuai panduan TorchCodec. [Pilihan instalasi PyTorch](https://pytorch.org/get-started/locally/) · [Instalasi TorchCodec](https://github.com/meta-pytorch/torchcodec#installing-torchcodec)
 
 ```sh
 git clone --depth 1 --branch 2.0.3 https://github.com/OpenBMB/VoxCPM.git external/VoxCPM
 git -C external/VoxCPM rev-parse HEAD
-python -m pip install -r requirements-campus.txt
+python -m pip install -r requirements-gpu.txt
 python -m pip check
 python -c "import torch, torchaudio, torchcodec, voxcpm, tensorboardX, yaml"
 python scripts/hardware_preflight.py --probe-torch --output experiments/voxcpm2/hardware.json
 ```
 
-Commit yang diharapkan adalah `19b6bf7590025418821a86dcb817504e0ad7e5df`. Gunakan hasil probe untuk memeriksa GPU yang terlihat melalui `torch.cuda` dan dukungan bfloat16. Preset training adalah titik awal untuk perangkat yang sudah diperiksa. Konsumsi GPU perlu diukur pada perangkat tersebut. Setup ROCm memerlukan verifikasi kompatibilitas PyTorch dan TorchCodec di PC kampus. [Source VoxCPM pada commit yang dipakai](https://github.com/OpenBMB/VoxCPM/tree/19b6bf7590025418821a86dcb817504e0ad7e5df) · [Catatan kompatibilitas ROCm](https://voxcpm.readthedocs.io/en/latest/faq.html#wsl2-rocm-community-workaround)
+Commit yang diharapkan adalah `19b6bf7590025418821a86dcb817504e0ad7e5df`. Gunakan hasil probe untuk memeriksa GPU yang terlihat melalui `torch.cuda` dan dukungan bfloat16. Preset training adalah titik awal untuk perangkat yang sudah diperiksa. Ukur konsumsi VRAM pada perangkat tersebut. Untuk ROCm, verifikasi kompatibilitas PyTorch dan TorchCodec. [Source VoxCPM pada commit yang dipakai](https://github.com/OpenBMB/VoxCPM/tree/19b6bf7590025418821a86dcb817504e0ad7e5df) · [Catatan kompatibilitas ROCm](https://voxcpm.readthedocs.io/en/latest/faq.html#wsl2-rocm-community-workaround)
 
-Ambil checkpoint model di PC kampus setelah hardware dan ruang penyimpanan diperiksa.
+Ambil checkpoint model setelah hardware dan ruang penyimpanan diperiksa.
 
 ```sh
 python -c "from huggingface_hub import snapshot_download; snapshot_download('openbmb/VoxCPM2', revision='7936080b41163874f38610f46f438e2c0757f9fd', local_dir='models/VoxCPM2')"
-python -m pip freeze > experiments/voxcpm2/campus-requirements.txt
+python -m pip freeze > experiments/voxcpm2/requirements-resolved.txt
 ```
 
 Simpan laporan hardware, versi lingkungan, konfigurasi, seed, dan output per run. Simpan audio sumber, salinan, bobot, serta hasil sintesis di penyimpanan lokal yang diizinkan proyek. [VoxCPM2 model card](https://huggingface.co/openbmb/VoxCPM2)
@@ -126,7 +126,7 @@ Perintah tanpa `--execute` memvalidasi input dan menampilkan rencana. Contoh bas
 python scripts/generate_voxcpm2.py --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --batch configs/voxcpm2/benchmark.jsonl --output experiments/voxcpm2/baseline
 ```
 
-Di PC kampus, jalankan baseline dengan `--execute` setelah preflight. Untuk pembanding zero-shot, jalankan batch yang sama ke direktori berbeda dengan `--reference-wav` yang menunjuk ke klip Yuuka asli yang sudah didengarkan dan `--voice-profile yuuka_original`. Gunakan referensi yang sama untuk Jepang dan Indonesia. Jika tersedia, jalankan `vits_a0` dan `vits_a1` sebagai dua profil terpisah. [Catatan referensi VITS](vits-references.md)
+Jalankan baseline dengan `--execute` setelah preflight GPU. Untuk pembanding zero-shot, jalankan batch yang sama ke direktori berbeda dengan `--reference-wav` yang menunjuk ke klip Yuuka asli yang sudah didengarkan dan `--voice-profile yuuka_original`. Gunakan referensi yang sama untuk Jepang dan Indonesia. Jika tersedia, jalankan `vits_a0` dan `vits_a1` sebagai dua profil terpisah. [Catatan referensi VITS](vits-references.md)
 
 Gunakan ID prompt, gaya, seed, dan parameter generasi yang sama saat membandingkan run. `language` adalah metadata `ja` atau `id`. Skrip menghasilkan WAV dan sidecar JSON berisi model, referensi, prompt, seed, dan pengaturan. Keluaran baseline disimpan pada semua tingkat kualitas.
 
@@ -139,7 +139,7 @@ python scripts/train_voxcpm2.py --mode lora --model-dir models/VoxCPM2 --model-v
 python scripts/train_voxcpm2.py --mode full --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --dataset-root data --run-dir experiments/voxcpm2/full-pilot
 ```
 
-Pilih LoRA sebagai percobaan adaptasi pertama bila benchmark zero-shot menunjukkan kemiripan suara perlu ditingkatkan. Jalankan training hanya setelah hardware diperiksa dan pemilik proyek menyetujui mode serta pengaturan. Di PC kampus, tambahkan `--upstream-dir external/VoxCPM --preflight experiments/voxcpm2/hardware.json --execute` setelah persetujuan. Gunakan direktori run baru untuk tiap eksperimen. Trainer memakai satu GPU yang terlihat sebagai `cuda:0` dengan dukungan bfloat16 native. Mode full menggunakan jalur full fine-tuning bawaan versi ini, dengan AudioVAE dibekukan oleh trainer. [Trainer VoxCPM v2.0.3](https://github.com/OpenBMB/VoxCPM/blob/19b6bf7590025418821a86dcb817504e0ad7e5df/scripts/train_voxcpm_finetune.py)
+Pilih LoRA sebagai percobaan adaptasi pertama bila hasil benchmark zero-shot perlu peningkatan kemiripan suara. Setelah preflight dan persetujuan mode serta pengaturan training, tambahkan `--upstream-dir external/VoxCPM --preflight experiments/voxcpm2/hardware.json --execute`. Gunakan direktori run baru untuk tiap eksperimen. Trainer memakai satu GPU yang terlihat sebagai `cuda:0` dengan dukungan bfloat16 native. Mode full menggunakan jalur full fine-tuning bawaan versi ini, dengan AudioVAE dibekukan oleh trainer. [Trainer VoxCPM v2.0.3](https://github.com/OpenBMB/VoxCPM/blob/19b6bf7590025418821a86dcb817504e0ad7e5df/scripts/train_voxcpm_finetune.py)
 
 Skrip membuat salinan manifest dengan path lokal PC di direktori run supaya dapat dibaca loader pada versi tersebut. Untuk menguji checkpoint LoRA, ulangi batch zero-shot dengan `--lora-dir` menunjuk ke direktori checkpoint. Untuk full fine-tuning, gunakan direktori checkpoint sebagai `--model-dir` dan ID checkpoint sebagai `--model-version`. Pertahankan referensi, prompt, seed, gaya, dan parameter inferensi dari baseline zero-shot.
 

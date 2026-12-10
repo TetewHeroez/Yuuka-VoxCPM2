@@ -212,7 +212,7 @@ def main() -> int:
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--preset", type=Path, help="Override the selected mode's JSON training settings")
     parser.add_argument("--upstream-dir", type=Path, help="Pinned OpenBMB/VoxCPM checkout")
-    parser.add_argument("--preflight", type=Path, help="Hardware report from --probe-torch on the campus PC")
+    parser.add_argument("--preflight", type=Path, help="Hardware report from --probe-torch on the training machine")
     parser.add_argument("--execute", action="store_true", help="Launch only after the operator has approved training")
     args = parser.parse_args()
     try:

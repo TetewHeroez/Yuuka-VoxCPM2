@@ -1,4 +1,4 @@
-"""Report campus requirements without loading weights or launching training."""
+"""Report hardware and PyTorch runtime details for deployment."""
 
 from __future__ import annotations
 
