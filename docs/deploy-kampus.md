@@ -2,6 +2,28 @@
 
 Jalankan contoh dari root proyek dengan Python 3.11. Path menggunakan struktur yang sama di Windows dan Linux. Laptop menangani preprocessing, transkripsi CPU, validasi, dan preview konfigurasi. PC kampus menangani pengunduhan bobot VoxCPM2, inferensi GPU, benchmark zero-shot, serta training setelah spesifikasi perangkat diperiksa dan pemilik proyek memberi persetujuan.
 
+## Memindahkan workspace ke PC kampus
+
+Setelah clone, salin folder berikut dari laptop sesuai kebutuhan. Perkiraan ukuran mengikuti isi workspace per 11 Desember 2026.
+
+| Data lokal | Tujuan di clone | Kebutuhan |
+| --- | --- | --- |
+| `data/` utuh, sekitar 2,28 GB | `data/` | Melanjutkan preprocessing dan review. Termasuk kedua M4A, WAV master ASMR, dataset game, transkrip, 486 klip ASMR, 445 klip game, dan lembar review |
+| Folder snapshot Whisper `medium`, sekitar 1,53 GB | `models/faster-whisper-medium/` | Transkripsi ASMR baru secara offline. Skrip dapat memakai `--model models/faster-whisper-medium` dengan direktori output baru |
+| `experiments/audio_source_comparison/`, sekitar 33 MB | `experiments/audio_source_comparison/` | Arsip WAV, metrik, dan kunci A/B bila dibutuhkan. Laporan Markdown ikut clone |
+
+Untuk ASMR, pertahankan `data/raw/asmr/Yuuka_ASMR.m4a`, WAV master, dan `data/transcripts/asmr/master_vad_asr/`. Ekspor manifest memeriksa identitas sumber utama dan WAV master. Dengan salinan `data/` lengkap, review dan ekspor bisa memakai draft serta klip yang sudah selesai.
+
+Contoh salin `data/` dari drive transfer ke root clone baru di Windows. Sesuaikan path sumber dan pertahankan timestamp file untuk melanjutkan run lama. [Dokumentasi Robocopy](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy)
+
+```powershell
+robocopy "E:\Yuuka-VoxCPM2\data" ".\data" /E /COPY:DAT /DCOPY:DAT /R:2 /W:2
+```
+
+Robocopy melaporkan kegagalan dengan exit code 8 ke atas. Snapshot Whisper yang dipakai di laptop ada di `%USERPROFILE%\.cache\huggingface\hub\models--Systran--faster-whisper-medium\snapshots\08e178d48790749d25932bbc082711ddcfdfbc4f`. Salin keempat file di dalamnya ke `models/faster-whisper-medium/`, termasuk `model.bin`.
+
+Buat ulang virtual environment Python 3.11 di PC tujuan sesuai README dan jalankan preflight sebelum menyiapkan VoxCPM2. Pada saat inventaris, folder `models/` masih kosong. Ambil checkpoint VoxCPM2 di PC kampus mengikuti bagian instalasi. [Setup environment](../README.md#lingkungan-python-di-pc-tujuan)
+
 ## 1. Dataset game
 
 Sumber dataset suara dalam game dan direktori transkrip. [Blue Archive Voice Data di ModelScope](https://www.modelscope.cn/datasets/Kara251/blue-archive-voice-data/tree/master/transcripts)
@@ -33,7 +55,8 @@ Export menulis `train.jsonl`, `val.jsonl`, `test.jsonl`, dan `references.json` k
 
 ## 2. ASMR di CPU
 
-Sumber rekaman ASMR. [Hayase Yuuka ASMR di Bilibili](https://www.bilibili.com/en/video/BV18G411p78j/)
+- Sumber A, rekaman utama. [Bilibili BV1JU411F78r](https://www.bilibili.com/video/BV1JU411F78r/)
+- Sumber B, rekaman pembanding. [Bilibili BV18G411p78j](https://www.bilibili.com/en/video/BV18G411p78j/)
 
 Sumber utama adalah `raw/asmr/Yuuka_ASMR.m4a`. Skrip memakai WAV master pasangannya untuk menjaga timestamp. Path sumber, master kerja, dan draft transkripsi relatif terhadap dataset root. [Konfigurasi ASMR](../configs/asmr.json)
 

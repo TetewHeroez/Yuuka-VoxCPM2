@@ -4,6 +4,8 @@
 
 Eksperimen ini membandingkan lima potongan dialog yang sama pada `Yuuka_ASMR.m4a` (lama) dan `Yuuka_ASMR_BV18_p1.m4a` (baru). Keduanya AAC stereo. Sumber lama berdurasi **1:53:17,910** dengan bitrate stream 200,0 kbps pada 44,1 kHz. Sumber baru berdurasi **1:15:24,608** dengan bitrate stream 189,4 kbps pada 48 kHz. Kesimpulan hanya berlaku untuk ucapan yang disampel dari bagian yang tersedia di kedua sumber.
 
+Rujukan rekaman mengikuti label pada lampiran pengguna. Sumber A adalah `Yuuka_ASMR.m4a` dan sumber B adalah `Yuuka_ASMR_BV18_p1.m4a`. Label playback blind tetap mengikuti kunci per pasangan di bagian keputusan. [Sumber A](https://www.bilibili.com/video/BV1JU411F78r/) · [Sumber B](https://www.bilibili.com/en/video/BV18G411p78j/)
+
 ## Verifikasi dialog dan timestamp
 
 Kandidat berasal dari segmen ucapan Jepang pada hasil transkripsi master. Alignment mencari korelasi waveform mono 16 kHz di sekitar waktu tiap klip, lalu memeriksa posisi awal, tengah, dan akhir. Korelasi keseluruhan berkisar **0,9312–0,9956**. Korelasi terendah dari 15 titik pemeriksaan adalah **0,9133**, dan ketiga titik setiap pasangan menyepakati lag pada resolusi 0,0625 ms. Offset baru relatif terhadap lama berubah dari **−2,06 ms** hingga **−59,19 ms** pada pasangan yang dipilih.

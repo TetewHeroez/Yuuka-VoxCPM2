@@ -190,7 +190,8 @@ The available material includes:
 The initial inventory contains 445 audio recordings, with 368 transcript mappings identified and 77 recordings requiring further transcription or verification.
 
 - In-game voice dataset and transcripts. [Blue Archive Voice Data on ModelScope](https://www.modelscope.cn/datasets/Kara251/blue-archive-voice-data/tree/master/transcripts)
-- ASMR source recording. [Hayase Yuuka ASMR on Bilibili](https://www.bilibili.com/en/video/BV18G411p78j/)
+- ASMR source A, the primary recording `Yuuka_ASMR.m4a`. [Bilibili BV1JU411F78r](https://www.bilibili.com/video/BV1JU411F78r/)
+- ASMR source B, the comparison recording `Yuuka_ASMR_BV18_p1.m4a`. [Bilibili BV18G411p78j](https://www.bilibili.com/en/video/BV18G411p78j/)
 
 The primary ASMR source is `data/raw/asmr/Yuuka_ASMR.m4a`. It received three of five preferences when the user's choice of A was decoded against the per-pair blind mapping. Prioritize this source for ASMR preprocessing, transcription, and segmentation. Preserve both original M4A files. The comparison experiment is closed. [ASMR source configuration](configs/asmr.json) · [Comparison report](experiments/audio_source_comparison/comparison_report.md)
 
