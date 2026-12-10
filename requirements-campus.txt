@@ -1,0 +1,6 @@
+# From the repo root, after installing the matching torch, torchaudio, and torchcodec.
+# Clone the pinned OpenBMB checkout into external/VoxCPM as documented.
+-e ./external/VoxCPM
+tensorboardX
+PyYAML
+transformers<5

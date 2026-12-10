@@ -6,7 +6,7 @@ Jalankan contoh dari root proyek dengan Python 3.11. Path menggunakan struktur y
 
 Sumber dataset suara dalam game dan direktori transkrip. [Blue Archive Voice Data di ModelScope](https://www.modelscope.cn/datasets/Kara251/blue-archive-voice-data/tree/master/transcripts)
 
-Gunakan Python dengan PyAV dan NumPy. Lingkungan `.venv-whisper` yang sudah ada di laptop memiliki keduanya. Jalankan `python` dari lingkungan tersebut, atau langsung gunakan `.\.venv-whisper\Scripts\python.exe` di PowerShell.
+PyAV dan NumPy tersedia melalui `requirements.txt`. Gunakan Python dari virtual environment CPU. Untuk membuatnya di PC baru, ikuti [panduan lingkungan Python](../README.md#lingkungan-python-di-pc-tujuan).
 
 ```sh
 python scripts/prepare_game_dataset.py --dataset-root data audit
@@ -35,7 +35,7 @@ Export menulis `train.jsonl`, `val.jsonl`, `test.jsonl`, dan `references.json` k
 
 Sumber rekaman ASMR. [Hayase Yuuka ASMR di Bilibili](https://www.bilibili.com/en/video/BV18G411p78j/)
 
-Gunakan `faster-whisper` dengan model lokal atau cache yang sudah tersedia. Draft di laptop memakai `faster-whisper 1.2.1` dan model `medium` pada CPU int8. `--input` dan `--output-dir` relatif terhadap dataset root. Secara default, sumbernya adalah `raw/asmr/Yuuka_ASMR_master_working.wav`.
+Gunakan `faster-whisper` dengan model lokal atau cache yang sudah tersedia. Draft di laptop memakai `faster-whisper 1.2.1` dan model `medium` pada CPU int8. Di PC baru, salin model ASR secara terpisah dan berikan path direktorinya ke `--model`. `--input` dan `--output-dir` relatif terhadap dataset root. Secara default, sumbernya adalah `raw/asmr/Yuuka_ASMR_master_working.wav`.
 
 ```sh
 python scripts/transcribe_asmr.py --dataset-root data --output-dir transcripts/asmr/master_vad --vad-only
@@ -55,12 +55,12 @@ Mulai dengan inventaris perangkat tanpa dependensi tambahan. Jalankan perintah d
 python scripts/hardware_preflight.py --output experiments/voxcpm2/hardware-inventory.json
 ```
 
-Periksa OS, RAM, ruang disk, GPU, VRAM, dan driver. Buat virtual environment Python 3.11 baru di PC kampus. Pasang PyTorch dan torchaudio yang cocok dengan OS dan GPU yang ditemukan. Gunakan build CUDA yang sesuai driver untuk GPU NVIDIA. Pilih TorchCodec yang cocok dengan PyTorch tersebut dan pasang shared FFmpeg libraries sesuai panduan TorchCodec. [Pilihan instalasi PyTorch](https://pytorch.org/get-started/locally/) · [Instalasi TorchCodec](https://github.com/meta-pytorch/torchcodec#installing-torchcodec)
+Periksa OS, RAM, ruang disk, GPU, VRAM, dan driver. Buat lingkungan GPU yang terpisah dengan Python 3.11 melalui `python -m venv .venv-campus`. Aktifkan dengan `.\.venv-campus\Scripts\Activate.ps1` di PowerShell atau `source .venv-campus/bin/activate` di Linux. Pasang PyTorch dan torchaudio yang cocok dengan OS dan GPU yang ditemukan. Gunakan build CUDA yang sesuai driver untuk GPU NVIDIA. Pilih TorchCodec yang cocok dengan PyTorch tersebut dan pasang shared FFmpeg libraries sesuai panduan TorchCodec. [Pilihan instalasi PyTorch](https://pytorch.org/get-started/locally/) · [Instalasi TorchCodec](https://github.com/meta-pytorch/torchcodec#installing-torchcodec)
 
 ```sh
 git clone --depth 1 --branch 2.0.3 https://github.com/OpenBMB/VoxCPM.git external/VoxCPM
 git -C external/VoxCPM rev-parse HEAD
-python -m pip install -e external/VoxCPM tensorboardX PyYAML "transformers<5"
+python -m pip install -r requirements-campus.txt
 python -m pip check
 python -c "import torch, torchaudio, torchcodec, voxcpm, tensorboardX, yaml"
 python scripts/hardware_preflight.py --probe-torch --output experiments/voxcpm2/hardware.json

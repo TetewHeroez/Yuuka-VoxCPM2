@@ -9,13 +9,27 @@ Proyek eksperimen TTS Jepang dan Indonesia berbasis VoxCPM2 untuk Yuuka Mathwife
 
 Simpan audio dan transkrip di `data/`, bobot model di `models/`, serta checkpoint dan hasil run di `experiments/`. Panduan deployment menjelaskan struktur folder yang dibaca skrip.
 
-## Menjalankan workflow
+## Lingkungan Python di PC tujuan
 
-Gunakan Python 3.11. Audit dataset dan transkripsi ASMR dapat dijalankan di CPU. Jalankan preflight di PC kampus sebelum menyiapkan lingkungan GPU untuk inferensi dan training.
+Setelah clone, buat ulang `.venv` dari Python 3.11 di PC tujuan. Virtual environment memakai path Python dan paket biner dari mesin yang membuatnya. [Dokumentasi Python venv](https://docs.python.org/3.11/library/venv.html)
+
+**Windows PowerShell**
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**Linux**
 
 ```sh
-python scripts/hardware_preflight.py
+python3.11 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
 ```
+
+Requirements CPU mencakup audit dataset dan transkripsi ASMR. Pindahkan `data/` secara terpisah jika PC tujuan perlu memprosesnya. Transkripsi offline juga membutuhkan model faster-whisper lokal atau cache yang tersedia.
+
+Untuk inferensi dan training VoxCPM2, jalankan preflight di PC kampus, pilih build PyTorch sesuai perangkat, lalu gunakan `requirements-campus.txt` dalam virtual environment GPU terpisah.
 
 - [Panduan dataset dan deployment](docs/deploy-kampus.md)
 - [Spesifikasi proyek](PRD.md)
