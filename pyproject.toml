@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yuuka-voxcpm2"
+version = "0.1.0"
+description = "Dataset preparation, VoxCPM2 adaptation, inference, and evaluation for Yuuka JP-ID speech"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+studio = ["gradio==6.17.3"]
+analysis = ["matplotlib", "numpy", "jupyterlab", "ipykernel"]
+evaluation = ["soundfile", "scipy", "rapidfuzz", "transformers<5", "jaconv"]
+
+[tool.setuptools.packages.find]
+include = ["yuuka*"]
+
+[tool.setuptools.package-data]
+"yuuka.evaluation" = ["*.html"]

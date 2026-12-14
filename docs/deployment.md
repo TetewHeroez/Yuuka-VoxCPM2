@@ -1,5 +1,7 @@
 # Panduan dataset dan deployment Yuuka VoxCPM2
 
+Setup dan eksperimen di PC saat ini sudah selesai. Untuk penggunaan sehari-hari, buka [Yuuka TTS Studio](studio.md); tidak perlu mengulang setup, mengunduh bobot, atau menjalankan training. [Struktur kode dan kompatibilitas path](architecture.md).
+
 Jalankan contoh dari root proyek dengan Python 3.11. Struktur path sama di Windows dan Linux. Preprocessing, transkripsi, dan validasi berjalan di CPU. Siapkan lingkungan GPU untuk inferensi, benchmark zero-shot, dan training.
 
 ## Memindahkan workspace
@@ -123,7 +125,7 @@ Simpan laporan hardware, versi lingkungan, konfigurasi, seed, dan output per run
 Perintah tanpa `--execute` memvalidasi input dan menampilkan rencana. Contoh baseline memakai 12 pasangan teks Jepang dan Indonesia, termasuk contoh matematika serta teks reaksi yang sama pada delapan gaya.
 
 ```sh
-python scripts/generate_voxcpm2.py --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --batch configs/voxcpm2/benchmark.jsonl --output experiments/voxcpm2/baseline
+python scripts/generate_voxcpm2.py --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --batch configs/benchmark.jsonl --output experiments/baseline
 ```
 
 Jalankan baseline dengan `--execute` setelah preflight GPU. Untuk pembanding zero-shot, jalankan batch yang sama ke direktori berbeda dengan `--reference-wav` yang menunjuk ke klip Yuuka asli yang sudah didengarkan dan `--voice-profile yuuka_original`. Gunakan referensi yang sama untuk Jepang dan Indonesia. Jika tersedia, jalankan `vits_a0` dan `vits_a1` sebagai dua profil terpisah. [Catatan referensi VITS](vits-references.md)
@@ -135,8 +137,8 @@ Gunakan ID prompt, gaya, seed, dan parameter generasi yang sama saat membandingk
 Gunakan manifest train dan val yang sudah diekspor dari listening review. Perintah berikut hanya menampilkan rencana tanpa memuat model atau memakai GPU.
 
 ```sh
-python scripts/train_voxcpm2.py --mode lora --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --dataset-root data --run-dir experiments/voxcpm2/lora-pilot
-python scripts/train_voxcpm2.py --mode full --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --dataset-root data --run-dir experiments/voxcpm2/full-pilot
+python scripts/train_voxcpm2.py --mode lora --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --dataset-root data --run-dir experiments/lora-pilot
+python scripts/train_voxcpm2.py --mode full --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --dataset-root data --run-dir experiments/full-pilot
 ```
 
 Pilih LoRA sebagai percobaan adaptasi pertama bila hasil benchmark zero-shot perlu peningkatan kemiripan suara. Setelah preflight dan persetujuan mode serta pengaturan training, tambahkan `--upstream-dir external/VoxCPM --preflight experiments/voxcpm2/hardware.json --execute`. Gunakan direktori run baru untuk tiap eksperimen. Trainer memakai satu GPU yang terlihat sebagai `cuda:0` dengan dukungan bfloat16 native. Mode full menggunakan jalur full fine-tuning bawaan versi ini, dengan AudioVAE dibekukan oleh trainer. [Trainer VoxCPM v2.0.3](https://github.com/OpenBMB/VoxCPM/blob/19b6bf7590025418821a86dcb817504e0ad7e5df/scripts/train_voxcpm_finetune.py)
@@ -157,3 +159,32 @@ Catat satu nilai 1–5 per aspek, per klip, dan per evaluator. Sertakan `run_id`
 Pemilik proyek menjadi evaluator utama untuk kemiripan, ekspresi, dan naturalness bahasa Indonesia. Pemilik proyek melakukan review awal Jepang dan melibatkan penutur Jepang yang kompeten untuk review akhir bila tersedia. Laporkan tiap aspek per bahasa dan jumlah penilai. Target rilis adalah minimal **4/5 pada setiap aspek untuk masing-masing bahasa**. Klaim kelulusan bergantung pada hasil listening evaluation. Simpan baseline di semua skor.
 
 Gunakan ASR CER untuk Jepang dan WER untuk Indonesia sebagai pendukung, dengan aturan normalisasi dan versi ASR tercatat. Skor kemiripan speaker otomatis, jika digunakan, juga dicatat per bahasa. Saat membandingkan adaptasi, periksa perubahan setiap aspek dan bahasa, terutama pelafalan Indonesia sesudah training dari data Jepang.
+
+## Training reports
+
+Sertakan grafik setelah run training dan evaluasi selesai: loss train/validation beserta komponennya, learning rate, gradient norm, peak CUDA memory, loss test sebelum/sesudah, serta diagnostik ASR per bahasa dan kondisi referensi. Gunakan titik log yang tersedia dan sebutkan interval pencatatannya; penurunan loss atau error ASR bukan persetujuan kualitas suara.
+
+Untuk format benchmark LoRA utama saat ini, jalankan dari root repo menggunakan environment yang sudah terpasang:
+
+```powershell
+.venv\Scripts\python.exe scripts/plot_training_report.py `
+  --run-dir experiments/voxcpm2/lora-main-20261211 `
+  --evaluation-dir experiments/voxcpm2/zero-shot-readiness-20261211/lora-main-evaluation-20261211 `
+  --output-dir experiments/voxcpm2/zero-shot-readiness-20261211/lora-main-evaluation-20261211/training-report
+```
+
+Pilih direktori output baru jika laporan sudah ada. Skrip menolak menimpa laporan dan tidak menjalankan training atau inferensi. Matplotlib tersedia melalui dependensi VoxCPM pada `requirements-gpu.txt`.
+
+Input run: `metrics.jsonl`, `run.json`, `summary-final.json`, `test.jsonl`, dan `peak-vram.json`. Input evaluasi: `heldout-test-loss.json`. Ringkasan run harus memuat pemilihan checkpoint dan `paired_diagnostics` dari evaluasi yang selesai. Format saat ini menggunakan lima kondisi referensi, lima prompt, dua gaya, dan dua bahasa (100 pasangan baseline/adapter); sesuaikan skrip jika rancangan benchmark berubah.
+
+Output berupa `index.html` yang dapat dibuka offline, tujuh grafik PNG/SVG, PDF tujuh halaman, CSV titik pengamatan, serta `report-data.json` berisi ringkasan, hash sumber, dan versi perangkat lunak. Grafik VRAM menunjukkan peak kumulatif allocator PyTorch. Error bar test menunjukkan rentang tiga seed noise pada setiap klip, bukan confidence interval atau tambahan sampel independen. ASR Jepang yang diperiksa ulang tetap diberi keterangan pada laporan.
+
+## Analisis log umum
+
+Untuk run instrumented lain, hilangkan `--evaluation-dir` agar grafik memakai `metrics.jsonl` saja. Output PNG/SVG/PDF memisahkan diffusion, stop, dan total loss, dengan update optimizer pada sumbu horizontal. Mean micro-batch digunakan bila tercatat; data yang tidak dicatat tidak diinterpolasi menjadi pengamatan baru. Contoh:
+
+```powershell
+.venv\Scripts\python.exe scripts/plot_training_report.py --run-dir experiments/voxcpm2/lora-maximum-20261212 --output-dir experiments/maximum-loss-analysis
+```
+
+Notebook `notebooks/dataset_audit.ipynb` dan `notebooks/training_analysis.ipynb` membaca artefak yang tersedia tanpa menjalankan training atau inferensi.

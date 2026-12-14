@@ -1,0 +1,1669 @@
+{
+  "schema_version": 1,
+  "foundation": {
+    "path": "models/VoxCPM2",
+    "files": {
+      "models/VoxCPM2/.gitattributes": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "models/VoxCPM2/audiovae.pth": "94b5d51e107e0507d4acc976cfdadb64edd6fd06d1f751dadbf2fd1594274bf1",
+      "models/VoxCPM2/config.json": "405f0dcd92f7feba6011ed4eac5c8d4f74cba9712f07fd5cfa3063bbdd95402c",
+      "models/VoxCPM2/model.safetensors": "f7f964cfa9da23653baec6e6f7750719977ad944ed9f95fe52fe3a620506891d",
+      "models/VoxCPM2/README.md": "feb850b390aa5051b81cbdc73b048361273552f003dd386b4da9c39ec9b6f055",
+      "models/VoxCPM2/special_tokens_map.json": "068594063e37662c02b21acf42ebb334ef6a74fb810e68a2368f88f08351de76",
+      "models/VoxCPM2/tokenization_voxcpm2.py": "84489ea32b6ee0cae22ed5480cacb6df85c46624c3119be9a2021c3649a12729",
+      "models/VoxCPM2/tokenizer.json": "f8984687e4a92a3503d521396d454b7d68e9fdaab2a0288eb3536c7c1aa4bc20",
+      "models/VoxCPM2/tokenizer_config.json": "e78a3ebb48a0b9437efd1823b6b726c823da89e49dd8bcc90c02419d9baa772b"
+    }
+  },
+  "models": [
+    {
+      "id": "foundation",
+      "family": "Foundation",
+      "label": "VoxCPM2 foundation",
+      "update": null,
+      "weights": null,
+      "lora_config": null,
+      "aliases": []
+    },
+    {
+      "id": "expanded-300",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 300 (step_0000299)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 300,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000299/lora_weights.safetensors",
+      "sha256": "08b7272b86ae0efeefc8ac8e73855461ccd54865f5c684bc7de072e93073af08",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": true,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/latest",
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000299",
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000300"
+      ]
+    },
+    {
+      "id": "expanded-25",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 25 (step_0000024)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 25,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000024/lora_weights.safetensors",
+      "sha256": "b21c9f9cb8903bf3e6b04b746bbe83902f1138dc433268f95e7d2b6acf6981aa",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000024"
+      ]
+    },
+    {
+      "id": "expanded-50",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 50 (step_0000049)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 50,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000049/lora_weights.safetensors",
+      "sha256": "b7c614a185d8f755a7ad7ba01fe76ab89e27f07b61882352e5693f2926f5f185",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000049"
+      ]
+    },
+    {
+      "id": "expanded-75",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 75 (step_0000074)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 75,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000074/lora_weights.safetensors",
+      "sha256": "5babc7efb468a5d1e63937133bd5e6dd1a701c316d41edabad142d3cef53e90f",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000074"
+      ]
+    },
+    {
+      "id": "expanded-100",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 100 (step_0000099)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 100,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000099/lora_weights.safetensors",
+      "sha256": "53fcb079f40828247bedcd14175cb2ab64f5117ab5475fefd2945894a6799b0d",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000099"
+      ]
+    },
+    {
+      "id": "expanded-125",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 125 (step_0000124)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 125,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000124/lora_weights.safetensors",
+      "sha256": "aeb88d6f8e1735c0b0d787acbe1409919b2cffac2da4af3b5d059c03c7088709",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000124"
+      ]
+    },
+    {
+      "id": "expanded-150",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 150 (step_0000149)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 150,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000149/lora_weights.safetensors",
+      "sha256": "c18a819c1ef3de95077f09ab506c67fd66ab4db2fcd3e70dd3b0069282b71124",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000149"
+      ]
+    },
+    {
+      "id": "expanded-175",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 175 (step_0000174)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 175,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000174/lora_weights.safetensors",
+      "sha256": "e602e5d9637b43dcb3a299391033861d4885eea3c2c9593c74189ef8f1ba0ee4",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000174"
+      ]
+    },
+    {
+      "id": "expanded-200",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 200 (step_0000199)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 200,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000199/lora_weights.safetensors",
+      "sha256": "a35ed35d3cfb060a8c85e46dc409590c2d07fa86e92570a633be3bea489f4c42",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000199"
+      ]
+    },
+    {
+      "id": "expanded-225",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 225 (step_0000224)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 225,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000224/lora_weights.safetensors",
+      "sha256": "276688fc41ead4d3f1ad212916cff486ef2e6dfc905b098e21fb07b92a6888d3",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000224"
+      ]
+    },
+    {
+      "id": "expanded-250",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 250 (step_0000249)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 250,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000249/lora_weights.safetensors",
+      "sha256": "90d11bf9604e7d6a85be0fc260b13a078178fed6aa9db2641b8c638f2ebdc8d7",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000249"
+      ]
+    },
+    {
+      "id": "expanded-275",
+      "family": "LoRA 300 / 542 clips",
+      "label": "Update 275 (step_0000274)",
+      "run_id": "lora-auto-expanded-20261212",
+      "update": 275,
+      "weights": "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000274/lora_weights.safetensors",
+      "sha256": "0c5f52846f1484c2297dcc5906df5af28512f042780dee507c67242410561a64",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-auto-expanded-20261212/checkpoints/step_0000274"
+      ]
+    },
+    {
+      "id": "main-100",
+      "family": "LoRA 100 / 41 clips",
+      "label": "Update 100 (step_0000099)",
+      "run_id": "lora-main-20261211",
+      "update": 100,
+      "weights": "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000099/lora_weights.safetensors",
+      "sha256": "68594dbd741650447bf81fd26aaa31487c761d85890a39ce6b08e19768c3b94f",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": true,
+      "aliases": [
+        "experiments/voxcpm2/lora-main-20261211/checkpoints/latest",
+        "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000099",
+        "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000100"
+      ]
+    },
+    {
+      "id": "main-1",
+      "family": "LoRA 100 / 41 clips",
+      "label": "Update 1 (step_0000000)",
+      "run_id": "lora-main-20261211",
+      "update": 1,
+      "weights": "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000000/lora_weights.safetensors",
+      "sha256": "a80b62a159c36907ce5fc0313459207fc9159d05fa2a1d58dfea79f5b220e846",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000000"
+      ]
+    },
+    {
+      "id": "main-26",
+      "family": "LoRA 100 / 41 clips",
+      "label": "Update 26 (step_0000025)",
+      "run_id": "lora-main-20261211",
+      "update": 26,
+      "weights": "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000025/lora_weights.safetensors",
+      "sha256": "621b3b388367503d1371f513acd42b17f3fd559850581bbc2c8c2dcb34b77530",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000025"
+      ]
+    },
+    {
+      "id": "main-51",
+      "family": "LoRA 100 / 41 clips",
+      "label": "Update 51 (step_0000050)",
+      "run_id": "lora-main-20261211",
+      "update": 51,
+      "weights": "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000050/lora_weights.safetensors",
+      "sha256": "b934af6476c5aab90511bd14dd4653f6c0febf3d2a7f4f7e54a45d5efa0c46f9",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000050"
+      ]
+    },
+    {
+      "id": "main-76",
+      "family": "LoRA 100 / 41 clips",
+      "label": "Update 76 (step_0000075)",
+      "run_id": "lora-main-20261211",
+      "update": 76,
+      "weights": "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000075/lora_weights.safetensors",
+      "sha256": "973fc69011973b68f5962065c8fb3ebd823992ae79c3dbab47adfffaad97aaf3",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-main-20261211/checkpoints/step_0000075"
+      ]
+    },
+    {
+      "id": "maximum-950",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 950 (step_0000949)",
+      "run_id": "lora-maximum-20261212",
+      "update": 950,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000949/lora_weights.safetensors",
+      "sha256": "cda9ef27e0cb7666c6733f0c54a746b1b3760fd6b195bbb9124aad29ea811877",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/latest",
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000949",
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000950"
+      ]
+    },
+    {
+      "id": "maximum-50",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 50 (step_0000049)",
+      "run_id": "lora-maximum-20261212",
+      "update": 50,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000049/lora_weights.safetensors",
+      "sha256": "d43012ed7686eaa6fda17ffcfddcac149bd1a09f04c12f8fbbd2d7213289590d",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000049"
+      ]
+    },
+    {
+      "id": "maximum-100",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 100 (step_0000099)",
+      "run_id": "lora-maximum-20261212",
+      "update": 100,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000099/lora_weights.safetensors",
+      "sha256": "55c4b84b5ce4f19d8b4062b1b880668c18065d71c0447433df819a97af8e375d",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000099"
+      ]
+    },
+    {
+      "id": "maximum-150",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 150 (step_0000149)",
+      "run_id": "lora-maximum-20261212",
+      "update": 150,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000149/lora_weights.safetensors",
+      "sha256": "b1f182aaf07e427338e6e958523a3aee9759550230cb26d678dee9d8d9114346",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000149"
+      ]
+    },
+    {
+      "id": "maximum-200",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 200 (step_0000199)",
+      "run_id": "lora-maximum-20261212",
+      "update": 200,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000199/lora_weights.safetensors",
+      "sha256": "849ba2c23c83f070be6770d55b222fee8fac9765ad7c550026d05dd1c99d7024",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000199"
+      ]
+    },
+    {
+      "id": "maximum-250",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 250 (step_0000249)",
+      "run_id": "lora-maximum-20261212",
+      "update": 250,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000249/lora_weights.safetensors",
+      "sha256": "3a43788b40cebd869155283f05dc22240790ccbd7eb2b2807d879bfd25a4c116",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000249"
+      ]
+    },
+    {
+      "id": "maximum-300",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 300 (step_0000299)",
+      "run_id": "lora-maximum-20261212",
+      "update": 300,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000299/lora_weights.safetensors",
+      "sha256": "1e60ee7addc01d726a0535be9071e02687ce706d9e9a57f8f36cb8ea6957e062",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000299"
+      ]
+    },
+    {
+      "id": "maximum-350",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 350 (step_0000349)",
+      "run_id": "lora-maximum-20261212",
+      "update": 350,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000349/lora_weights.safetensors",
+      "sha256": "9aff13a55770ae7b82c4833bc74ed2afa15a879e807b8c3675f2e979f08a7af6",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000349"
+      ]
+    },
+    {
+      "id": "maximum-400",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 400 (step_0000399)",
+      "run_id": "lora-maximum-20261212",
+      "update": 400,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000399/lora_weights.safetensors",
+      "sha256": "760a762c3b0e3298d524be973efee8a95318177ae1079da0ac93f4d009ba2a37",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000399"
+      ]
+    },
+    {
+      "id": "maximum-450",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 450 (step_0000449)",
+      "run_id": "lora-maximum-20261212",
+      "update": 450,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000449/lora_weights.safetensors",
+      "sha256": "93c3c96a3a98cba412c7e70c3acfc34b0e95a39b24a567402eaddb47cd915dcc",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000449"
+      ]
+    },
+    {
+      "id": "maximum-500",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 500 (step_0000499)",
+      "run_id": "lora-maximum-20261212",
+      "update": 500,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000499/lora_weights.safetensors",
+      "sha256": "a9321d58bfb67eac9737a9865b08c474d5598572d0565b74c7a03b92d15b5777",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000499"
+      ]
+    },
+    {
+      "id": "maximum-550",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 550 (step_0000549)",
+      "run_id": "lora-maximum-20261212",
+      "update": 550,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000549/lora_weights.safetensors",
+      "sha256": "d986a479bb1014196ca073daf5553f78ea0af7c1ea83a8e626c5271c58e79cec",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000549"
+      ]
+    },
+    {
+      "id": "maximum-600",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 600 (step_0000599)",
+      "run_id": "lora-maximum-20261212",
+      "update": 600,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000599/lora_weights.safetensors",
+      "sha256": "7328e4224ad953fbb3ea3b712fb62b2217fb02d1be6736ca3dda5ce8cc6b8017",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000599"
+      ]
+    },
+    {
+      "id": "maximum-650",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 650 (step_0000649)",
+      "run_id": "lora-maximum-20261212",
+      "update": 650,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000649/lora_weights.safetensors",
+      "sha256": "2a98df24498b86d61605edd688ec6956f545d571e073c20c52c055638617b285",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000649"
+      ]
+    },
+    {
+      "id": "maximum-700",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 700 (step_0000699)",
+      "run_id": "lora-maximum-20261212",
+      "update": 700,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000699/lora_weights.safetensors",
+      "sha256": "531eb4d4685879a2c9c849e64c700810a103529671f879a363ba5d07ea339922",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000699"
+      ]
+    },
+    {
+      "id": "maximum-750",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 750 (step_0000749)",
+      "run_id": "lora-maximum-20261212",
+      "update": 750,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000749/lora_weights.safetensors",
+      "sha256": "8bbab055c46d0dfa5c90dceb10c272a16721a930af339621d2caad0195c55f1e",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000749"
+      ]
+    },
+    {
+      "id": "maximum-800",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 800 (step_0000799)",
+      "run_id": "lora-maximum-20261212",
+      "update": 800,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000799/lora_weights.safetensors",
+      "sha256": "b207ab7761b0cee2e0333b765abb3ecb21634df5ad53b4937e943b015128d399",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000799"
+      ]
+    },
+    {
+      "id": "maximum-850",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 850 (step_0000849)",
+      "run_id": "lora-maximum-20261212",
+      "update": 850,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000849/lora_weights.safetensors",
+      "sha256": "c26b9fb7a1cb5a77b965b88ec420097fed0026647913f793eb683077fc27c817",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000849"
+      ]
+    },
+    {
+      "id": "maximum-900",
+      "family": "LoRA Maximum / 837 pairs",
+      "label": "Update 900 (step_0000899)",
+      "run_id": "lora-maximum-20261212",
+      "update": 900,
+      "weights": "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000899/lora_weights.safetensors",
+      "sha256": "1f646351adb0982b6e7592606df9b890ab88291bbca28f134bfd89ab4fd1cf04",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": true,
+      "aliases": [
+        "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000899"
+      ]
+    },
+    {
+      "id": "pilot-4",
+      "family": "Historical pilot",
+      "label": "Update 4 (step_0000003)",
+      "run_id": "lora-reviewed-20261211",
+      "update": 4,
+      "weights": "experiments/voxcpm2/lora-reviewed-20261211/checkpoints/step_0000003/lora_weights.safetensors",
+      "sha256": "1b9eab6b860df7d0645d84db25aad086ca9279cee53b76f804d834381dd5a967",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": true,
+      "aliases": [
+        "experiments/voxcpm2/lora-reviewed-20261211/checkpoints/latest",
+        "experiments/voxcpm2/lora-reviewed-20261211/checkpoints/step_0000003",
+        "experiments/voxcpm2/lora-reviewed-20261211/checkpoints/step_0000004"
+      ]
+    },
+    {
+      "id": "pilot-1",
+      "family": "Historical pilot",
+      "label": "Update 1 (step_0000000)",
+      "run_id": "lora-reviewed-20261211",
+      "update": 1,
+      "weights": "experiments/voxcpm2/lora-reviewed-20261211/checkpoints/step_0000000/lora_weights.safetensors",
+      "sha256": "a80b62a159c36907ce5fc0313459207fc9159d05fa2a1d58dfea79f5b220e846",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-reviewed-20261211/checkpoints/step_0000000"
+      ]
+    },
+    {
+      "id": "pilot-3",
+      "family": "Historical pilot",
+      "label": "Update 3 (step_0000002)",
+      "run_id": "lora-reviewed-20261211",
+      "update": 3,
+      "weights": "experiments/voxcpm2/lora-reviewed-20261211/checkpoints/step_0000002/lora_weights.safetensors",
+      "sha256": "486b1f6dc9c5734f3538efe924302a542047c13014b91e18a6b479abf3870d31",
+      "bytes": 72397184,
+      "lora_config": {
+        "enable_lm": true,
+        "enable_dit": true,
+        "enable_proj": false,
+        "r": 32,
+        "alpha": 32,
+        "dropout": 0.0,
+        "target_modules_lm": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_modules_dit": [
+          "q_proj",
+          "v_proj",
+          "k_proj",
+          "o_proj"
+        ],
+        "target_proj_modules": [
+          "enc_to_lm_proj",
+          "lm_to_dit_proj",
+          "res_to_dit_proj",
+          "fusion_concat_proj"
+        ]
+      },
+      "tensor_count": 384,
+      "preferred": false,
+      "aliases": [
+        "experiments/voxcpm2/lora-reviewed-20261211/checkpoints/step_0000002"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "game_original",
+      "path": "experiments/voxcpm2/zero-shot-readiness-20261211/references-v2/game_original_lobby_5_native.wav",
+      "sha256": "33e456f329d0c0a9e11e7e8f03e068380a4316eee1a8ea7a6f49abd2d62cc87a"
+    },
+    {
+      "id": "game_pajamas",
+      "path": "experiments/voxcpm2/zero-shot-readiness-20261211/conversion-diagnostic/game_pajamas_native.wav",
+      "sha256": "8ce8f58744da15fc6085a4ea1eb2402d8c871ad74c418a44735da60906d9ee27"
+    },
+    {
+      "id": "asmr_native_1",
+      "path": "experiments/voxcpm2/zero-shot-readiness-20261211/dataset-review-v3/asmr_0015_017_native_mono.wav",
+      "sha256": "0407d5d0921eb5e7a5c4bdfbd01d619351ea7c97b61a5ded99dd01456d19d8b0"
+    },
+    {
+      "id": "asmr_native_2",
+      "path": "experiments/voxcpm2/zero-shot-readiness-20261211/dataset-review-v3/asmr_0022_007_native_mono.wav",
+      "sha256": "9416a04ce95881e206fda9ed2ba02e00d0757b42b51b230f02e3ab7621718fc3"
+    },
+    {
+      "id": "asmr_native_3",
+      "path": "experiments/voxcpm2/zero-shot-readiness-20261211/dataset-review-v3/asmr_0048_018_native_mono.wav",
+      "sha256": "712ff4d230a6626f673c751e35c9557ce8c4e1902b8a2d427648d5495b5d912a"
+    }
+  ],
+  "defaults": {
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "seed": 42,
+    "normalize": false,
+    "denoise": false
+  }
+}

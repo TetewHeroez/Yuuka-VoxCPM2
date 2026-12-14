@@ -1,0 +1,49 @@
+description: Maximum usable Yuuka dataset experiment; explicit opt-in, fresh adapter
+  only.
+training:
+  sample_rate: 16000
+  out_sample_rate: 48000
+  batch_size: 1
+  grad_accum_steps: 4
+  num_workers: 0
+  num_iters: 1200
+  log_interval: 5
+  valid_interval: 50
+  save_interval: 50
+  learning_rate: 5.0e-05
+  weight_decay: 0.01
+  warmup_steps: 50
+  max_steps: 1200
+  max_batch_tokens: 512
+  max_grad_norm: 1.0
+  lambdas:
+    loss/diff: 1.0
+    loss/stop: 1.0
+  lora:
+    enable_lm: true
+    enable_dit: true
+    enable_proj: false
+    r: 32
+    alpha: 32
+    dropout: 0.0
+  distribute: false
+early_stop_policy:
+  minimum_updates: 400
+  validation_interval: 50
+  rolling_evaluations: 3
+  minimum_diffusion_improvement: 0.002
+  patience_evaluations: 5
+  total_deterioration_margin: 0.05
+  total_deterioration_patience: 3
+  maximum_updates: 1200
+  fixed_noise_seeds:
+  - 42
+  - 43
+  - 44
+seed: 42
+provenance:
+  run_id: lora-maximum-20261212
+  actual_updates: 950
+  selected_update: 900
+  training_clips: 837
+  data_relocation: false
