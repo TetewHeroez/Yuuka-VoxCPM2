@@ -9,6 +9,7 @@ Yuuka-VoxCPM2/
     training/      explicit launcher, instrumented worker, stopping policy
     evaluation/    matched generation, ASR diagnostics, listening pages, local serving
     inference.py   batch inference and the cached interactive inference session
+    prosody.py     style/pace/intonation presets and offline JP/ID auto-prosody
     models.py      read-only inventory and registry lookup
     studio.py      Gradio interface
     runtime.py     paths, pinned versions, environment checks

@@ -191,6 +191,147 @@ class WorkflowTests(unittest.TestCase):
             session.registry = {'defaults': {}}
             self.assertEqual(default_model_id(session), 'foundation')
 
+    def test_style_formatting_and_studio_presets(self):
+        from yuuka.inference import STYLES, format_style_input
+        from yuuka.studio import STYLE_LABELS
+
+        self.assertEqual(STYLE_LABELS[0][1], 'auto')
+        self.assertEqual([value for _, value in STYLE_LABELS if value != 'auto'], list(STYLES))
+        self.assertEqual(format_style_input('Hello', style='neutral'), ('neutral', '', 'Hello'))
+        self.assertEqual(
+            format_style_input('Hello', style='tsundere'),
+            ('tsundere', STYLES['tsundere'], f"({STYLES['tsundere']})Hello"),
+        )
+        self.assertEqual(
+            format_style_input('Hello', style='neutral', style_instruction='Warm and calm'),
+            ('neutral', 'Warm and calm', '(Warm and calm)Hello'),
+        )
+        self.assertEqual(
+            format_style_input('Hello', style='tsundere', style_instruction='   '),
+            ('tsundere', '', 'Hello'),
+        )
+        with self.assertRaises(ValueError):
+            format_style_input('Hello', style='unknown')
+        with self.assertRaises(ValueError):
+            format_style_input('Hello', style='neutral', style_instruction='Warm (soft)')
+
+    def test_prosody_auto_and_composition(self):
+        from yuuka.models import load_registry
+        from yuuka.prosody import (
+            INTONATION_OPTIONS,
+            PACE_OPTIONS,
+            compose_style_instruction,
+            infer_auto_prosody,
+        )
+        from yuuka.studio import INTONATION_LABELS, PACE_LABELS
+
+        self.assertEqual([value for _, value in PACE_LABELS], list(PACE_OPTIONS))
+        self.assertEqual([value for _, value in INTONATION_LABELS], list(INTONATION_OPTIONS))
+
+        self.assertEqual(infer_auto_prosody('まず、四分の一と二分の一の分母をそろえましょう。', 'ja')['style'], 'calm_explanatory')
+        self.assertEqual(infer_auto_prosody('Pertama, samakan penyebut satu per empat dan satu per dua.', 'id')['style'], 'calm_explanatory')
+        self.assertEqual(infer_auto_prosody('三角形の面積はいくつですか？', 'ja')['style'], 'curious')
+        self.assertEqual(infer_auto_prosody('Berapa luas segitiganya?', 'id')['style'], 'curious')
+        self.assertEqual(
+            infer_auto_prosody('Sensei! Sudah berapa kali saya bilang, cek dulu! Ah, sudahlah... sini saya bantu.', 'id')['style'],
+            'tsundere',
+        )
+        self.assertEqual(infer_auto_prosody('Sensei! Jangan asal hitung!', 'id')['style'], 'strict_scolding')
+        self.assertEqual(infer_auto_prosody('やった！正解できた！', 'ja')['style'], 'excited')
+        self.assertEqual(infer_auto_prosody('ゆっくり休んでくださいね。', 'ja')['style'], 'gentle_warm')
+        self.assertEqual(infer_auto_prosody('Halo semuanya.', 'id')['style'], 'neutral')
+
+        combined = compose_style_instruction(
+            'Mari hitung.', language='id', style='cheerful', pace='slow', intonation='expressive'
+        )
+        self.assertIn('Bright, cheerful', combined['style_instruction'])
+        self.assertIn('slow, deliberate pace', combined['style_instruction'])
+        self.assertIn('lively, expressive pitch variation', combined['style_instruction'])
+        self.assertTrue(combined['model_input'].startswith('('))
+        auto_composed = compose_style_instruction('Berapa hasilnya?', language='id', style='auto')
+        self.assertEqual(auto_composed['style'], 'curious')
+        self.assertEqual(auto_composed['intonation'], 'rising_question')
+        with self.assertRaises(ValueError):
+            compose_style_instruction('Halo', custom_instruction='soft (whisper)')
+
+        registry = load_registry()
+        for ref in registry['references']:
+            self.assertTrue(ref.get('text', '').strip(), f"Missing transcript for {ref['id']}")
+
+    def test_inference_session_generation_modes(self):
+        import numpy as np
+        from yuuka.runtime import VOXCPM2_SAMPLE_RATE
+
+        calls = []
+
+        class FakeTTS:
+            sample_rate = VOXCPM2_SAMPLE_RATE
+
+        class FakeModel:
+            tts_model = FakeTTS()
+
+            def generate(self, **kwargs):
+                calls.append(kwargs)
+                return np.zeros(480, dtype=np.float32)
+
+        with tempfile.TemporaryDirectory() as temp:
+            ref_path = Path(temp) / 'ref.wav'
+            with wave.open(str(ref_path), 'wb') as wav:
+                wav.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+                wav.writeframes(b'\x00\x00' * 160)
+            registry = {
+                'foundation': {'path': temp, 'files': {}},
+                'models': [{'id': 'foundation', 'family': 'Foundation', 'label': 'Foundation',
+                            'update': None, 'weights': None, 'lora_config': None}],
+                'references': [{'id': 'ref1', 'path': str(ref_path), 'sha256': sha256(ref_path),
+                                'text': 'Halo Yuuka.'}],
+            }
+            session = InferenceSession(registry, Path(temp) / 'out')
+            session.model = FakeModel()
+            with patch.object(session, 'select', return_value={'adapter_enabled': False}):
+                _, meta_ctrl = session.generate(
+                    'Mari belajar.', 'id', 'foundation', 'ref1',
+                    mode='controllable_cloning', style='cheerful', pace='fast',
+                    intonation='expressive', normalize=True, max_len=1024,
+                )
+                self.assertEqual(meta_ctrl['mode'], 'controllable_cloning')
+                self.assertIn('reference_wav_path', calls[-1])
+                self.assertNotIn('prompt_wav_path', calls[-1])
+                self.assertTrue(calls[-1]['normalize'])
+                self.assertEqual(calls[-1]['max_len'], 1024)
+                self.assertTrue(calls[-1]['text'].startswith('('))
+
+                _, meta_ult = session.generate(
+                    'Mari belajar.', 'id', 'foundation', 'ref1',
+                    mode='ultimate_cloning', style='tsundere',
+                )
+                self.assertEqual(meta_ult['mode'], 'ultimate_cloning')
+                self.assertEqual(calls[-1]['prompt_wav_path'], str(ref_path.resolve()))
+                self.assertEqual(calls[-1]['prompt_text'], 'Halo Yuuka.')
+                self.assertEqual(calls[-1]['text'], 'Mari belajar.')
+
+                custom_ref = Path(temp) / 'custom.wav'
+                custom_ref.write_bytes(ref_path.read_bytes())
+                with self.assertRaises(ValueError):
+                    session.generate(
+                        'Halo.', 'id', 'foundation', 'ref1',
+                        mode='ultimate_cloning', custom_reference_path=str(custom_ref), prompt_text='',
+                    )
+
+                _, meta_vd = session.generate(
+                    'Halo.', 'id', 'foundation', None,
+                    mode='voice_design', style='gentle_warm',
+                )
+                self.assertEqual(meta_vd['mode'], 'voice_design')
+                self.assertNotIn('reference_wav_path', calls[-1])
+                self.assertTrue(calls[-1]['text'].startswith('('))
+
+                with self.assertRaises(ValueError):
+                    session.generate(
+                        'Halo.', 'id', 'foundation', None,
+                        mode='voice_design', style='neutral', style_instruction='',
+                    )
+
     def test_generic_report_handles_different_metrics(self):
         from yuuka.reporting import plot_loss_curves
         with tempfile.TemporaryDirectory() as temp:

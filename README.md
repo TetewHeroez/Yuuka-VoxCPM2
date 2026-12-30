@@ -20,7 +20,7 @@ After setting up Python 3.11, downloading the VoxCPM2 weights, and adding local 
 
 Alternatively, run `& '.\scripts\start_studio.ps1'` in PowerShell, or `python scripts/studio.py` on Linux/macOS.
 
-Open `http://127.0.0.1:7860`, enter Japanese or Indonesian text, pick a model and reference, and generate. The default settings are CFG `2`, `10` diffusion steps, and seed `42`, with denoising and text normalization turned off.
+Open `http://127.0.0.1:7860`, enter Japanese or Indonesian text, choose a model, generation mode (Controllable Cloning, Ultimate Cloning, or Voice Design), built-in or uploaded reference, and style/pace/intonation controls (18 presets plus `Auto from text`), then generate. The default settings are Controllable Cloning, `neutral` style (blank control prompt), CFG `2`, `10` diffusion steps, seed `42`, and max length `512` frames, with denoising and text normalization turned off.
 
 The Studio keeps one VoxCPM2 foundation loaded in GPU memory and swaps compatible LoRA adapters in place. Outputs and metadata JSON files are written to `experiments/studio/`. See [docs/studio.md](docs/studio.md) for registry configuration and local operation.
 

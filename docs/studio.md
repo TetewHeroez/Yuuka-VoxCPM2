@@ -18,11 +18,13 @@ Alternatively, run `& '.\scripts\start_studio.ps1'` from any directory in PowerS
 
 1. Enter Japanese or Indonesian text and pick its language label.
 2. Choose a model family and optimizer update checkpoint.
-3. Select a reference audio clip and optionally play its preview.
-4. Start with CFG `2`, `10` diffusion steps, and seed `42`.
-5. Generate, play back, and download the WAV or metadata JSON.
+3. Select a generation mode (`controllable_cloning`, `ultimate_cloning`, or `voice_design`).
+4. Pick a built-in Yuuka reference or upload a custom reference WAV (not used in Voice Design). For Ultimate Cloning, verify or enter the exact reference transcript.
+5. In Controllable Cloning and Voice Design, choose `auto` or one of 18 style presets from `yuuka.prosody.STYLE_PRESETS`, optionally combine `Speaking pace` and `Intonation / energy`, click `Auto from text` to fill them automatically from JP/ID text cues, or edit the English instruction directly.
+6. Open `Advanced settings` if you want to change CFG (default `2`), diffusion steps (default `10`), seed (default `42`), text normalization (default off), or max frame length (default `512`).
+7. Generate, play back, and download the WAV or metadata JSON.
 
-The language selection is metadata only; VoxCPM2 infers pronunciation from the input text. No hidden style prompt, text normalization, denoising, or loudness normalization is applied. For long passages, generate one paragraph at a time. The UI accepts up to 2,000 characters per request and keeps the evaluation cap of 512 frames.
+The language selection is metadata only for VoxCPM2 and guides the offline rule-based `auto` prosody helper. In Controllable Cloning and Voice Design, non-empty instructions are sent as `(instruction)text` without parentheses inside the instruction; `neutral` with blank pace/intonation/instruction sends no control prompt. Ultimate Cloning continues from the reference audio and transcript and disables style controls. Reference denoising stays off in offline mode. For long passages, generate one paragraph at a time. The UI accepts up to 2,000 characters per request.
 
 ## Models and registry
 
@@ -38,7 +40,7 @@ The UI defaults to `LoRA Maximum` update `950` (`defaults.model_id` in `configs/
 
 The foundation model stays resident in GPU memory. Compatible LoRA configs swap weights in place; incompatible configs reload the foundation with the matching adapter structure. Every adapter swap checks for complete keys, finite values, matching shapes, SHA-256 hash, and exact GPU parameter values after dtype conversion. Selecting Foundation disables all LoRA layers. A lock and single-item GPU queue prevent concurrent requests from mixing adapters or seeds.
 
-Generated files are written with unique names under `experiments/studio/`. Each WAV has a sidecar JSON recording text, language, reference, checkpoint, weight hash, LoRA config, settings, seed, runtime, latency, peak allocated VRAM, and load verification. Gradio uses `experiments/studio-cache/` as its separate serving cache.
+Generated files are written with unique names under `experiments/studio/`. Each WAV has a sidecar JSON recording text, mode, requested and resolved style, pace, intonation, style instruction, auto-prosody reason, model input, optional Ultimate Cloning prompt text, language, reference, checkpoint, weight hash, LoRA config, settings, seed, runtime, latency, peak allocated VRAM, and load verification. Gradio uses `experiments/studio-cache/` as its separate serving cache.
 
 When backing up models to another drive, copy `models/VoxCPM2/`, the needed adapter directories (with `lora_config.json`), the registry JSON, reference WAVs, and the inventory receipt. Adapters alone cannot synthesize speech. Optimizer and scheduler files are only needed to resume or inspect training, not for inference.
 

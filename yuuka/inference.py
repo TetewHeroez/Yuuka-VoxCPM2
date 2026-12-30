@@ -22,17 +22,25 @@ from yuuka.runtime import (
 )
 
 
-STYLES = {
-    "neutral": "",
-    "calm_explanatory": "Calm and gentle explanatory speech at a moderate pace",
-    "serious": "Serious and composed delivery with deliberate pacing",
-    "curious": "Curious and interested tone with questioning intonation",
-    "surprised": "Surprised reaction with expressive intonation",
-    "embarrassed": "Slightly shy and embarrassed delivery",
-    "tsundere": "Playfully annoyed delivery with a slightly embarrassed tone",
-    "excited": "Excited and energetic delivery",
-}
+from yuuka.prosody import (
+    INTONATION_OPTIONS,
+    PACE_OPTIONS,
+    STYLE_PRESETS,
+    compose_style_instruction,
+)
+
+STYLES = STYLE_PRESETS
 LANGUAGES = ("ja", "id")
+GENERATION_MODES = ("controllable_cloning", "ultimate_cloning", "voice_design")
+
+
+def format_style_input(text, style='neutral', style_instruction=None):
+    result = compose_style_instruction(
+        text,
+        style=style,
+        custom_instruction=style_instruction,
+    )
+    return result['style'], result['style_instruction'], result['model_input']
 
 
 class InferenceSession:
@@ -167,7 +175,10 @@ class InferenceSession:
                 self.verification = None
                 raise
 
-    def generate(self, text, language, model_id, reference_id, cfg=2.0, steps=10, seed=42):
+    def generate(self, text, language, model_id, reference_id=None, cfg=2.0, steps=10, seed=42,
+                 style='neutral', style_instruction=None, pace='auto', intonation='auto',
+                 mode='controllable_cloning', custom_reference_path=None, prompt_text=None,
+                 normalize=False, max_len=512):
         import time
         import uuid
         from datetime import datetime, timezone
@@ -177,29 +188,82 @@ class InferenceSession:
         from yuuka.models import resolve
         if not isinstance(text, str) or not text.strip() or len(text) > 2000:
             raise ValueError('Enter between 1 and 2000 characters; split longer passages into paragraphs.')
+        if mode not in GENERATION_MODES:
+            raise ValueError(f'Unsupported generation mode: {mode}')
         if language not in LANGUAGES or not math.isfinite(float(cfg)) or not 0 < float(cfg) <= 10:
             raise ValueError('Unsupported language or CFG (use 0 < CFG <= 10)')
         if int(steps) != steps or not 1 <= steps <= 100 or int(seed) != seed or not 0 <= seed < 2**32:
             raise ValueError('Steps must be 1–100 and seed an integer in 0–4294967295')
+        if int(max_len) != max_len or not 1 <= int(max_len) <= 4096:
+            raise ValueError('Max length must be an integer in 1–4096 frames')
+        clean_text = text.strip()
+        resolved_prompt_text = None
+        if mode == 'ultimate_cloning':
+            prosody = {
+                'requested_style': style,
+                'style': 'none',
+                'pace': 'auto',
+                'intonation': 'auto',
+                'style_instruction': '',
+                'model_input': clean_text,
+                'auto_reason': 'disabled_in_ultimate_cloning',
+            }
+        else:
+            prosody = compose_style_instruction(
+                clean_text,
+                language=language,
+                style=style,
+                pace=pace,
+                intonation=intonation,
+                custom_instruction=style_instruction,
+            )
+            if mode == 'voice_design' and not prosody['style_instruction']:
+                raise ValueError('Voice Design requires a voice or style description')
         with self.lock:
             started = time.perf_counter()
             verification = dict(self.select(model_id))
             load_seconds = time.perf_counter() - started
-            reference = self.references[reference_id]
-            reference_path = resolve(reference['path'])
-            if sha256_file(reference_path) != reference['sha256']:
-                raise ValueError('Reference audio integrity mismatch')
+            used_ref_id = None
+            reference_path = None
+            reference_sha = None
+            if mode != 'voice_design':
+                if custom_reference_path:
+                    reference_path = Path(custom_reference_path).resolve()
+                    if not reference_path.is_file():
+                        raise ValueError(f'Uploaded reference audio is missing: {reference_path}')
+                    reference_sha = sha256_file(reference_path)
+                    used_ref_id = 'custom_upload'
+                    resolved_prompt_text = (prompt_text or '').strip() or None
+                else:
+                    if reference_id not in self.references:
+                        raise ValueError(f'Unknown reference ID: {reference_id}')
+                    reference = self.references[reference_id]
+                    reference_path = resolve(reference['path'])
+                    reference_sha = reference['sha256']
+                    if sha256_file(reference_path) != reference_sha:
+                        raise ValueError('Reference audio integrity mismatch')
+                    used_ref_id = reference_id
+                    resolved_prompt_text = (prompt_text or '').strip() or (reference.get('text') or '').strip() or None
+            if mode == 'ultimate_cloning' and not resolved_prompt_text:
+                raise ValueError('Ultimate Cloning requires the transcript of the reference audio')
             random.seed(int(seed))
             np.random.seed(int(seed))
             torch.manual_seed(int(seed))
             torch.cuda.manual_seed_all(int(seed))
             torch.cuda.reset_peak_memory_stats()
             settings = {'cfg_value': float(cfg), 'inference_timesteps': int(steps),
-                        'min_len': 2, 'max_len': 512, 'normalize': False, 'denoise': False,
+                        'min_len': 2, 'max_len': int(max_len), 'normalize': bool(normalize), 'denoise': False,
                         'retry_badcase': True, 'retry_badcase_max_times': 3, 'retry_badcase_ratio_threshold': 6.0}
+            gen_kwargs = dict(settings)
+            if mode == 'controllable_cloning':
+                gen_kwargs['reference_wav_path'] = str(reference_path)
+            elif mode == 'ultimate_cloning':
+                gen_kwargs['reference_wav_path'] = str(reference_path)
+                gen_kwargs['prompt_wav_path'] = str(reference_path)
+                gen_kwargs['prompt_text'] = resolved_prompt_text
             started = time.perf_counter()
             with torch.inference_mode():
-                waveform = self.model.generate(text=text.strip(), reference_wav_path=str(reference_path), **settings)
+                waveform = self.model.generate(text=prosody['model_input'], **gen_kwargs)
             torch.cuda.synchronize()
             elapsed = time.perf_counter() - started
             if waveform.ndim != 1 or not waveform.size or not np.isfinite(waveform).all():
@@ -207,13 +271,21 @@ class InferenceSession:
             stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
             output = self.output_dir / f'{stamp}_{model_id}_{language}_{uuid.uuid4().hex[:8]}.wav'
             entry = self.entries[model_id]
-            record = {'created_at': datetime.now(timezone.utc).isoformat(), 'text': text.strip(),
+            record = {'created_at': datetime.now(timezone.utc).isoformat(), 'text': clean_text,
+                      'mode': mode, 'requested_style': prosody['requested_style'],
+                      'style': prosody['style'], 'pace': prosody['pace'],
+                      'intonation': prosody['intonation'],
+                      'style_instruction': prosody['style_instruction'],
+                      'auto_reason': prosody['auto_reason'],
+                      'model_input': prosody['model_input'],
+                      'prompt_text': resolved_prompt_text if mode == 'ultimate_cloning' else None,
                       'language': language, 'model_id': model_id, 'completed_update': entry['update'],
                       'foundation': str(resolve(self.registry['foundation']['path'])),
                       'checkpoint': str(resolve(entry['weights'])) if entry['weights'] else None,
                       'lora_config': entry['lora_config'], 'load_verification': verification,
-                      'reference_id': reference_id, 'reference_path': str(reference_path),
-                      'reference_sha256': reference['sha256'], 'seed': int(seed), 'settings': settings,
+                      'reference_id': used_ref_id,
+                      'reference_path': str(reference_path) if reference_path else None,
+                      'reference_sha256': reference_sha, 'seed': int(seed), 'settings': settings,
                       'sample_rate': self.model.tts_model.sample_rate,
                       'duration_seconds': len(waveform) / self.model.tts_model.sample_rate,
                       'generation_seconds': elapsed, 'selection_seconds': load_seconds,

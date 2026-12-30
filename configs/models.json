@@ -1636,27 +1636,32 @@
     {
       "id": "game_original",
       "path": "experiments/voxcpm2/zero-shot-readiness-20261211/references-v2/game_original_lobby_5_native.wav",
-      "sha256": "33e456f329d0c0a9e11e7e8f03e068380a4316eee1a8ea7a6f49abd2d62cc87a"
+      "sha256": "33e456f329d0c0a9e11e7e8f03e068380a4316eee1a8ea7a6f49abd2d62cc87a",
+      "text": "先生。業務を始める前にまず、これからの目標と方向性を策定してください。"
     },
     {
       "id": "game_pajamas",
       "path": "experiments/voxcpm2/zero-shot-readiness-20261211/conversion-diagnostic/game_pajamas_native.wav",
-      "sha256": "8ce8f58744da15fc6085a4ea1eb2402d8c871ad74c418a44735da60906d9ee27"
+      "sha256": "8ce8f58744da15fc6085a4ea1eb2402d8c871ad74c418a44735da60906d9ee27",
+      "text": "寝不足は思考回路を乱して、ミスを引き起こします。"
     },
     {
       "id": "asmr_native_1",
       "path": "experiments/voxcpm2/zero-shot-readiness-20261211/dataset-review-v3/asmr_0015_017_native_mono.wav",
-      "sha256": "0407d5d0921eb5e7a5c4bdfbd01d619351ea7c97b61a5ded99dd01456d19d8b0"
+      "sha256": "0407d5d0921eb5e7a5c4bdfbd01d619351ea7c97b61a5ded99dd01456d19d8b0",
+      "text": "いつまで待ってもやる気は勝手に出てきたりしませんよ"
     },
     {
       "id": "asmr_native_2",
       "path": "experiments/voxcpm2/zero-shot-readiness-20261211/dataset-review-v3/asmr_0022_007_native_mono.wav",
-      "sha256": "9416a04ce95881e206fda9ed2ba02e00d0757b42b51b230f02e3ab7621718fc3"
+      "sha256": "9416a04ce95881e206fda9ed2ba02e00d0757b42b51b230f02e3ab7621718fc3",
+      "text": "コーヒー入れてきますので、ちょっと待っててください。"
     },
     {
       "id": "asmr_native_3",
       "path": "experiments/voxcpm2/zero-shot-readiness-20261211/dataset-review-v3/asmr_0048_018_native_mono.wav",
-      "sha256": "712ff4d230a6626f673c751e35c9557ce8c4e1902b8a2d427648d5495b5d912a"
+      "sha256": "712ff4d230a6626f673c751e35c9557ce8c4e1902b8a2d427648d5495b5d912a",
+      "text": "ほら、ホットタオル作ってきてあげますから、ちょっと待っててください。"
     }
   ],
   "defaults": {
