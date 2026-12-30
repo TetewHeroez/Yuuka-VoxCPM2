@@ -1,7 +1,6 @@
 # Repository architecture
 
-VoxCPM2 is the project architecture. Dataset preparation, inference, training,
-and evaluation are workflows around that architecture, not interchangeable backends.
+The codebase organizes dataset preparation, training, inference, evaluation, and reporting around VoxCPM2 as its single TTS architecture.
 
 ```text
 Yuuka-VoxCPM2/
@@ -16,75 +15,50 @@ Yuuka-VoxCPM2/
     hardware.py    hardware preflight
     runs.py        immutable artifact readers and receipts
     reporting.py   saved-log plots and reports
-  scripts/         thin executable entry points; old commands remain usable
+  scripts/         thin executable entry points; legacy commands remain usable
   configs/         flat source, benchmark, model registry, and training configurations
   notebooks/       read-only dataset and training-log exploration
   tests/           CPU compatibility, preservation, and switching checks
-  docs/            deployment, architecture, and inference instructions
-  data/            original/prepared audio and annotation history (local, preserved)
-  models/          shared pretrained VoxCPM2 plus distinct ASR/CLAP weights (local, preserved)
-  external/        pinned upstream code and third-party tools (local, preserved)
-  experiments/     new runs/reports/Studio outputs
-    voxcpm2/       historical runs with original paths, metadata, and checkpoints
+  docs/            deployment, architecture, and Studio guides
+  data/            local audio and annotation history (ignored by Git)
+  models/          shared pretrained VoxCPM2 plus auxiliary ASR/CLAP weights (ignored by Git)
+  external/        pinned upstream source and third-party tools (ignored by Git)
+  experiments/     new runs, reports, and Studio outputs (ignored by Git)
+    voxcpm2/       historical runs kept at their original paths for provenance
 ```
 
-Each package groups a workflow with multiple cooperating operations. Small shared
-responsibilities stay in single modules. There is no model-backend hierarchy,
-service layer, or second foundation copy per adapter.
+Each subpackage groups cooperating operations for one workflow. Smaller shared utilities stay as single modules under `yuuka/`.
 
-## Migration from the previous layout
+## Legacy CLI and path compatibility
 
-Previously, `scripts/` held dataset, training, hardware, inference, visualization,
-and HTML implementations together. Reusable maximum-dataset recovery, fixed-seed
-validation, and stopping logic lived in dated experiment scripts. Configuration
-was split between `configs/asmr.json` and `configs/voxcpm2/`. Plot documentation
-was repeated, and the README described only the first main run.
+The Python files under `scripts/` are thin compatibility entry points. Importing them returns the corresponding `yuuka` implementation module, including public helper functions.
 
-| Previous implementation | Current implementation |
+| Script entry point | Implementation |
 |---|---|
-| `scripts/prepare_game_dataset.py` | `yuuka/data/game.py`, shared `audio.py` |
+| `scripts/prepare_game_dataset.py` | `yuuka/data/game.py`, shared `yuuka/data/audio.py` |
 | `scripts/prepare_asmr_dataset.py` | `yuuka/data/asmr.py` |
 | `scripts/asmr_source.py` | `yuuka/data/sources.py` |
-| `scripts/detect_asmr_speech.py`, `transcribe_asmr.py` | `yuuka/data/transcription.py` |
+| `scripts/detect_asmr_speech.py`, `scripts/transcribe_asmr.py` | `yuuka/data/transcription.py` |
 | `scripts/align_asmr_sources.py` | `yuuka/data/alignment.py` |
 | `scripts/measure_asmr_comparison.py` | `yuuka/evaluation/sources.py` |
-| `scripts/prepare_blind_asmr_ab.py` and its HTML | `yuuka/evaluation/listening.py`, `listening.html` |
+| `scripts/prepare_blind_asmr_ab.py` | `yuuka/evaluation/listening.py`, `yuuka/evaluation/listening.html` |
 | `scripts/train_voxcpm2.py` | `yuuka/training/launch.py` |
 | `scripts/generate_voxcpm2.py` | `yuuka/inference.py` |
 | `scripts/voxcpm2_runtime.py` | `yuuka/runtime.py` |
 | `scripts/hardware_preflight.py` | `yuuka/hardware.py` |
 | `scripts/plot_training_report.py` | `yuuka/reporting.py` |
-| `configs/voxcpm2/{lora.json,full.json,benchmark.jsonl}` | `configs/{lora.json,full.json,benchmark.jsonl}` |
-| Dated maximum recovery/worker/stop/ASR implementations | Reusable functions in `data/curation.py`, `training/`, `evaluation/asr.py`; originals preserved |
 
-The old Python script names are compatibility entry points. Imports through those
-names return the implementation module, including public helper functions.
-The three known old config paths resolve to their new locations through the
-Python CLI; arbitrary external tools opening the old physical paths must update
-them. An existing explicitly supplied file always takes precedence.
+Configuration files sit flat under `configs/`. The Python CLI still resolves the three legacy paths `configs/voxcpm2/{lora.json,full.json,benchmark.jsonl}` to `configs/{lora.json,full.json,benchmark.jsonl}`. Any explicitly supplied existing file takes precedence.
 
-Only `configs/voxcpm2/` was consolidated. Renaming `experiments/voxcpm2/` would
-break stored absolute paths, linked audio, and checkpoint provenance, so its
-history stays in place. New outputs use `experiments/<name>/` directly.
-`models/VoxCPM2/` distinguishes synthesis weights from auxiliary Whisper and CLAP
-weights. `external/VoxCPM/` is upstream source, not another copy of model weights.
+Historical experiment outputs stay under `experiments/voxcpm2/` so stored paths, linked audio, and checkpoint provenance remain intact. New runs and reports write directly under `experiments/<name>/`. `models/VoxCPM2/` separates synthesis weights from auxiliary Whisper and CLAP weights, and `external/VoxCPM/` holds the pinned upstream checkout.
 
 ## Compatibility and reproducibility
 
-- Run commands from the repository root, or use `scripts/start_studio.ps1` from any directory.
-- Direct scripts work without installing this repository as a package. Optional
-  editable installation uses `python -m pip install -e .`; it requires setuptools
-  and wheel. The existing GPU environment does not need rebuilding for Studio.
-- Install CPU transcription dependencies only when using those workflows.
-  PyAV and faster-whisper are lazy imports; their absence does not block Studio.
-- `configs/lora-maximum.yaml` records the completed experiment's recipe. It is
-  not an instruction to train. Training still requires an explicit execution flag
-  and a new run directory; this maintenance task ran no training.
-- Recovery functions accept explicit input/output paths and consume the saved
-  audit schemas. They do not run at import. Historical scripts remain archival
-  evidence; do not import scripts with top-level experiment execution.
-- Notebooks read existing artifacts. Generated reports require a new output
-  directory and never replace an old report.
+- Run commands from the repository root, or invoke `scripts/start_studio.ps1` from any directory.
+- Direct scripts work without installing this repository as a package. Optional editable installation uses `python -m pip install -e .` (requires `setuptools` and `wheel`).
+- PyAV and `faster-whisper` are imported lazily so CPU transcription dependencies are not required to launch Studio.
+- `configs/lora-maximum.yaml` records the completed Maximum run recipe. Training requires an explicit `--execute` flag and a fresh run directory.
+- Dataset recovery helpers in `yuuka/data/curation.py` accept explicit input and output paths and do not run at import time.
+- Notebooks read saved artifacts only. Report generators require a new output directory and refuse to overwrite existing reports.
 
-Run CPU checks with `python -m unittest discover -s tests -v`. GPU verification
-is separate and explicitly generates new WAVs using the inference session.
+Run the CPU test suite with `python -m unittest discover -s tests -v`. GPU verification generates new WAVs explicitly through `InferenceSession`.

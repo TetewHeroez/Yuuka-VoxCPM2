@@ -7,6 +7,7 @@ name = "yuuka-voxcpm2"
 version = "0.1.0"
 description = "Dataset preparation, VoxCPM2 adaptation, inference, and evaluation for Yuuka JP-ID speech"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.11"
 dependencies = []
 

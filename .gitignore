@@ -2,9 +2,6 @@
 /data/
 /models/
 /experiments/*
-!/experiments/audio_source_comparison/
-/experiments/audio_source_comparison/*
-!/experiments/audio_source_comparison/comparison_report.md
 /external/
 /Hayase_Yuuka_JP/
 /Hayase_Yuuka_JP.list
@@ -73,6 +70,11 @@ __pycache__/
 *.pfx
 *.p12
 *.log
+
+# Local planning notes and session archives
+/PRD.md
+/docs/conversation-history.md
+/docs/vits-references.md
 
 # Operating system metadata
 .DS_Store

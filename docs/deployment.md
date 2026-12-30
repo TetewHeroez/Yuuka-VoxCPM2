@@ -1,68 +1,48 @@
-# Panduan dataset dan deployment Yuuka VoxCPM2
+# Dataset and deployment guide
 
-Setup dan eksperimen di PC saat ini sudah selesai. Untuk penggunaan sehari-hari, buka [Yuuka TTS Studio](studio.md); tidak perlu mengulang setup, mengunduh bobot, atau menjalankan training. [Struktur kode dan kompatibilitas path](architecture.md).
+This guide covers environment setup, local dataset preparation, GPU preflight, zero-shot inference, LoRA or full fine-tuning, evaluation, and training reports. For interactive inference once setup is complete, see [studio.md](studio.md). For directory responsibilities and legacy CLI mappings, see [architecture.md](architecture.md).
 
-Jalankan contoh dari root proyek dengan Python 3.11. Struktur path sama di Windows dan Linux. Preprocessing, transkripsi, dan validasi berjalan di CPU. Siapkan lingkungan GPU untuk inferensi, benchmark zero-shot, dan training.
+Run commands from the repository root with Python 3.11. Paths are consistent across Windows and Linux. Preprocessing, transcription, and manifest validation run on CPU; inference, zero-shot benchmarks, and training require a CUDA GPU (ROCm requires verifying PyTorch and TorchCodec compatibility separately).
 
-## Memindahkan workspace
+## 1. Local input data
 
-Setelah clone, salin data dari workspace asal sesuai kebutuhan. Ukuran pada tabel mengikuti dataset yang dipakai dalam eksperimen proyek.
+Raw audio, transcripts, model weights, and experiment outputs are excluded from Git. Supply your own permitted recordings and place them under `data/`:
 
-| Data lokal | Tujuan di clone | Kebutuhan |
-| --- | --- | --- |
-| `data/` utuh, sekitar 2,28 GB | `data/` | Melanjutkan preprocessing dan review. Termasuk kedua M4A, WAV master ASMR, dataset game, transkrip, 486 klip ASMR, 445 klip game, dan lembar review |
-| Folder snapshot Whisper `medium`, sekitar 1,53 GB | `models/faster-whisper-medium/` | Transkripsi ASMR baru secara offline. Skrip dapat memakai `--model models/faster-whisper-medium` dengan direktori output baru |
-| `experiments/audio_source_comparison/`, sekitar 33 MB | `experiments/audio_source_comparison/` | Arsip WAV, metrik, dan kunci A/B bila dibutuhkan. Laporan Markdown ikut clone |
+- Short/game clips: audio files under `data/raw/game/Hayase_Yuuka_JP/audios/` with a transcript list at `data/raw/game/Hayase_Yuuka_JP.list`.
+- Long-form/ASMR recordings: source audio and working master WAV under `data/raw/asmr/`, configured in [configs/asmr.json](../configs/asmr.json).
 
-Untuk ASMR, pertahankan `data/raw/asmr/Yuuka_ASMR.m4a`, WAV master, dan `data/transcripts/asmr/master_vad_asr/`. Ekspor manifest memeriksa identitas sumber utama dan WAV master. Dengan salinan `data/` lengkap, review dan ekspor bisa memakai draft serta klip yang sudah selesai.
+`configs/asmr.json` specifies paths relative to `--dataset-root` for `primary_asmr_source`, `working_master`, and `transcription_dir`. Update it if your local filenames differ.
 
-Contoh salin `data/` dari drive transfer ke root clone baru di Windows. Sesuaikan path sumber dan pertahankan timestamp file untuk melanjutkan run lama. [Dokumentasi Robocopy](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy)
+## 2. Game and short-clip dataset workflow
 
-```powershell
-robocopy "E:\Yuuka-VoxCPM2\data" ".\data" /E /COPY:DAT /DCOPY:DAT /R:2 /W:2
-```
-
-Robocopy melaporkan kegagalan dengan exit code 8 ke atas. Di Windows, snapshot Whisper yang digunakan untuk transkripsi proyek ada di `%USERPROFILE%\.cache\huggingface\hub\models--Systran--faster-whisper-medium\snapshots\08e178d48790749d25932bbc082711ddcfdfbc4f`. Salin keempat file di dalamnya ke `models/faster-whisper-medium/`, termasuk `model.bin`.
-
-Buat `.venv` pada komputer tujuan dan jalankan preflight sebelum menyiapkan VoxCPM2. [Setup Python](../README.md#setup-python)
-
-## 1. Dataset game
-
-Sumber dataset suara dalam game dan direktori transkrip. [Blue Archive Voice Data di ModelScope](https://www.modelscope.cn/datasets/Kara251/blue-archive-voice-data/tree/master/transcripts)
-
-PyAV dan NumPy tersedia melalui `requirements.txt`. Gunakan Python dari `.venv`. [Setup Python](../README.md#setup-python)
+Install CPU dependencies from `requirements.txt` (PyAV and NumPy) inside a Python 3.11 `.venv`, then audit the clips:
 
 ```sh
 python scripts/prepare_game_dataset.py --dataset-root data audit
 ```
 
-Audit membaca `raw/game/Hayase_Yuuka_JP.list` dan OGG di `raw/game/Hayase_Yuuka_JP/audios/` relatif terhadap dataset root. Hasilnya ada di `processed/game/`.
+Outputs are written under `data/processed/game/`:
 
-| Hasil | Isi |
+| Output | Contents |
 | --- | --- |
-| `audit.json` | Jumlah rekaman, kecocokan path, sample rate sumber, durasi, dan temuan QC |
-| `inventory.csv` | Identitas klip, outfit, transkrip, SHA-256 sumber, durasi, serta indikator level, keheningan, dan clipping |
-| `wav/` | Salinan mono PCM16 16 kHz untuk input VoxCPM2 |
-| `review.csv` | Keputusan dari listening review yang diisi oleh reviewer |
+| `audit.json` | Record counts, path checks, source sample rates, durations, and QC flags |
+| `inventory.csv` | Clip ID, metadata, transcript, source SHA-256, duration, level, silence, and clipping stats |
+| `wav/` | Mono PCM16 16 kHz copies for VoxCPM2 encoder input |
+| `review.csv` | Reviewer decisions filled in after listening |
 
-Audit menandai frame di bawah −50 dBFS sebagai tenang, klip dengan bagian akhir tenang di atas 0,5 detik, dan sampel yang mendekati full scale. Persentil ke-10 RMS memberi konteks level bagian paling pelan. Dengarkan klip untuk membedakan noise, keheningan, fonem pelan, dan clipping. Salinan WAV mempertahankan batas waktu klip. Jalankan ulang audit untuk membangun ulang salinan tersebut. Encoder VoxCPM2 memakai 16 kHz dan decoder menghasilkan audio 48 kHz. [Panduan data VoxCPM](https://voxcpm.readthedocs.io/en/latest/finetuning/finetune.html)
+The audit flags frames below `-50` dBFS as quiet, trailing silence longer than `0.5` s, and samples near full scale. Check flagged clips by ear to separate noise, quiet phonemes, silence, and clipping. VoxCPM2 encodes at `16` kHz and decodes at `48` kHz; see the [VoxCPM fine-tuning documentation](https://voxcpm.readthedocs.io/en/latest/finetuning/finetune.html).
 
-Saat mengisi `review.csv`, salin `clip_id` dari inventaris dan cocokkan seluruh ucapan dengan teks. Isi `corrected_text` apabila transkrip dikoreksi atau baru dibuat dan gunakan `notes` untuk masalah kualitas atau sumber. Keputusan yang tersedia adalah `eligible` untuk kumpulan data yang dapat dibagi, `reference` untuk profil suara terpisah, `evaluation` untuk test holdout, dan `exclude` untuk klip yang dikeluarkan. Selama review belum selesai, biarkan baris belum diputuskan di luar CSV tersebut.
+In `review.csv`, copy `clip_id` from `inventory.csv`, verify the transcript (use `corrected_text` for fixes), and set the decision to `eligible`, `reference`, `evaluation`, or `exclude`. Leave undecided rows out of `review.csv` until reviewed. Export manifests with:
 
 ```sh
 python scripts/prepare_game_dataset.py --dataset-root data export --seed 42
 ```
 
-Export menulis `train.jsonl`, `val.jsonl`, `test.jsonl`, dan `references.json` ke `data/processed/game/manifests/`. Tiap baris training berisi `audio`, `text`, dan `duration`. Export menempatkan transkrip identik setelah normalisasi dalam split yang sama, dan meminta satu pilihan bila dua klip yang disetujui memiliki byte sumber identik. Saat memindahkan dataset, pertahankan posisi relatif antara `manifests/` dan `wav/`.
+This writes `train.jsonl`, `val.jsonl`, `test.jsonl`, and `references.json` to `data/processed/game/manifests/`. Each training row contains `audio`, `text`, and `duration`. Identical normalized transcripts are grouped into the same split, and duplicate source bytes among approved clips must be resolved before export. Keep the relative layout between `manifests/` and `wav/` intact when moving data.
 
-## 2. ASMR di CPU
+## 3. Long-form audio transcription and segmentation (CPU)
 
-- Sumber A, rekaman utama. [Bilibili BV1JU411F78r](https://www.bilibili.com/video/BV1JU411F78r/)
-- Sumber B, rekaman pembanding. [Bilibili BV18G411p78j](https://www.bilibili.com/en/video/BV18G411p78j/)
-
-Sumber utama adalah `raw/asmr/Yuuka_ASMR.m4a`. Skrip memakai WAV master pasangannya untuk menjaga timestamp. Path sumber, master kerja, dan draft transkripsi relatif terhadap dataset root. [Konfigurasi ASMR](../configs/asmr.json)
-
-Gunakan `faster-whisper` dengan model lokal atau cache. Draft proyek memakai `faster-whisper 1.2.1` dan model `medium` pada CPU int8. Untuk transkripsi baru, `--model` menerima path model lokal. Opsi `--input` dapat mengganti master kerja, dan `--output-dir` menentukan direktori draft relatif terhadap dataset root.
+CPU transcription uses `faster-whisper` (tested with `faster-whisper 1.2.1` and `medium` int8 on CPU). Pass `--model` to point at a local snapshot directory (for example `models/faster-whisper-medium`), or let `faster-whisper` use your local Hugging Face cache. `--input` overrides the working master WAV and `--output-dir` sets the draft folder relative to `--dataset-root`.
 
 ```sh
 python scripts/transcribe_asmr.py --dataset-root data --output-dir transcripts/asmr/master_vad --vad-only
@@ -70,35 +50,30 @@ python scripts/transcribe_asmr.py --dataset-root data --output-dir transcripts/a
 python scripts/transcribe_asmr.py --dataset-root data --output-dir transcripts/asmr/master_vad_asr --vad-filter --threads 6
 ```
 
-Tanpa `--start` dan `--end`, rentang pemeriksaan mencakup WAV master. Gunakan direktori baru untuk konfigurasi baru. Ulangi perintah yang sama untuk melanjutkan run dari jendela yang sudah tersimpan. File `window_*.json` menyimpan timestamp segmen dan kata dalam detik dari awal master. `review.csv` merangkum draft. Simpan koreksi manusia dalam salinan terpisah. Dengarkan kembali batas segmen dan cek teks, terutama untuk bisikan, napas, dan jeda panjang. Mode `--vad-filter` mempercepat pengerjaan dengan melewati wilayah di luar deteksi dan bisa melewatkan bisikan pelan. Untuk mengecek wilayah tersebut, gunakan rentang `--start` dan `--end` tanpa filter di direktori baru, seperti pada pilot. Kandidat ASMR dikerjakan terpisah dari manifest rekaman game.
+Without `--start` and `--end`, the entire working master is scanned. Rerunning the same command resumes from completed `window_*.json` files; use a new `--output-dir` for different settings. Each window JSON records segment and word timestamps in seconds from the start of the master, and `review.csv` summarizes the draft.
 
-Pemeriksaan timebase membandingkan 13 cuplikan dua detik dari WAV master dan `Yuuka_ASMR.m4a` pada 1–6.792 detik. Pergeseran terukur terbesar adalah sekitar 13 ms. Pakai timestamp master untuk review ucapan dan koreksi batas secara manual jika pemotongan membutuhkan presisi lebih tinggi.
+`--vad-filter` speeds up processing by skipping non-speech regions, which can miss soft whispers. Run a bounded range without `--vad-filter` (as in the pilot command above) when checking whispered passages. Check segment boundaries, transcripts, noise, and speaker consistency before using clips for training.
 
-### Segmentasi dan manifest ASMR
-
-Gunakan draft `master_vad_asr` dari master terpilih untuk membuat salinan klip mono PCM16 pada 16 kHz.
+Segment candidate mono PCM16 16 kHz clips from the draft and export reviewed manifests:
 
 ```sh
 python scripts/prepare_asmr_dataset.py --dataset-root data segment
-```
-
-Periksa klip dan transkrip melalui `data/processed/asmr/inventory.csv` dan isi `review.csv` di folder yang sama. Gunakan `train`, `val`, `test`, atau `exclude` sebagai keputusan. Isi `corrected_text` jika teks perlu diperbaiki. Biarkan keputusan kosong untuk klip yang masih perlu diperiksa.
-
-```sh
 python scripts/prepare_asmr_dataset.py --dataset-root data export
 ```
 
-Untuk percobaan khusus ASMR, berikan manifest terverifikasi dari `data/processed/asmr/manifests/` melalui `--train-manifest` dan `--val-manifest` saat menyiapkan training. Gunakan benchmark Jepang dan Indonesia saat mengevaluasi pengaruh adaptasi.
+Fill `data/processed/asmr/review.csv` with `train`, `val`, `test`, or `exclude` (plus `corrected_text` where needed) before running `export`. Pass `--train-manifest` and `--val-manifest` to `scripts/train_voxcpm2.py` to train on exported ASMR manifests.
 
-## 3. Preflight GPU dan instalasi
+## 4. GPU preflight, upstream VoxCPM, and model weights
 
-Mulai dengan inventaris perangkat tanpa dependensi tambahan. Jalankan perintah dari drive tempat model dan hasil eksperimen akan disimpan atau set `--disk-path` ke direktori yang sudah ada di drive tersebut.
+Collect a hardware inventory before installing GPU packages. Run from the target drive or pass `--disk-path`:
 
 ```sh
-python scripts/hardware_preflight.py --output experiments/voxcpm2/hardware-inventory.json
+python scripts/hardware_preflight.py --output experiments/hardware-inventory.json
 ```
 
-Periksa OS, RAM, ruang disk, GPU, VRAM, dan driver. Buat `.venv` dengan Python 3.11 melalui `python -m venv .venv` jika belum tersedia. Aktifkan dengan `.\.venv\Scripts\Activate.ps1` di PowerShell atau `source .venv/bin/activate` di Linux. Pasang PyTorch dan torchaudio yang cocok dengan OS dan GPU. Gunakan build CUDA yang sesuai driver untuk GPU NVIDIA. Pilih TorchCodec yang cocok dengan PyTorch tersebut dan pasang shared FFmpeg libraries sesuai panduan TorchCodec. [Pilihan instalasi PyTorch](https://pytorch.org/get-started/locally/) · [Instalasi TorchCodec](https://github.com/meta-pytorch/torchcodec#installing-torchcodec)
+Create and activate a Python 3.11 `.venv` (`.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on Linux). Install PyTorch and `torchaudio` matching your OS and GPU driver, plus a compatible TorchCodec build and shared FFmpeg libraries. See the [PyTorch install selector](https://pytorch.org/get-started/locally/) and [TorchCodec installation guide](https://github.com/meta-pytorch/torchcodec#installing-torchcodec).
+
+Clone upstream VoxCPM v2.0.3 (expected commit `19b6bf7590025418821a86dcb817504e0ad7e5df`), install GPU requirements, and verify CUDA and `bfloat16`:
 
 ```sh
 git clone --depth 1 --branch 2.0.3 https://github.com/OpenBMB/VoxCPM.git external/VoxCPM
@@ -106,85 +81,75 @@ git -C external/VoxCPM rev-parse HEAD
 python -m pip install -r requirements-gpu.txt
 python -m pip check
 python -c "import torch, torchaudio, torchcodec, voxcpm, tensorboardX, yaml"
-python scripts/hardware_preflight.py --probe-torch --output experiments/voxcpm2/hardware.json
+python scripts/hardware_preflight.py --probe-torch --output experiments/hardware.json
 ```
 
-Commit yang diharapkan adalah `19b6bf7590025418821a86dcb817504e0ad7e5df`. Gunakan hasil probe untuk memeriksa GPU yang terlihat melalui `torch.cuda` dan dukungan bfloat16. Preset training adalah titik awal untuk perangkat yang sudah diperiksa. Ukur konsumsi VRAM pada perangkat tersebut. Untuk ROCm, verifikasi kompatibilitas PyTorch dan TorchCodec. [Source VoxCPM pada commit yang dipakai](https://github.com/OpenBMB/VoxCPM/tree/19b6bf7590025418821a86dcb817504e0ad7e5df) · [Catatan kompatibilitas ROCm](https://voxcpm.readthedocs.io/en/latest/faq.html#wsl2-rocm-community-workaround)
+See the [pinned VoxCPM source](https://github.com/OpenBMB/VoxCPM/tree/19b6bf7590025418821a86dcb817504e0ad7e5df) and the [VoxCPM ROCm FAQ](https://voxcpm.readthedocs.io/en/latest/faq.html#wsl2-rocm-community-workaround) if using AMD GPUs.
 
-Ambil checkpoint model setelah hardware dan ruang penyimpanan diperiksa.
+Download the pinned `openbmb/VoxCPM2` checkpoint and record the resolved environment:
 
 ```sh
 python -c "from huggingface_hub import snapshot_download; snapshot_download('openbmb/VoxCPM2', revision='7936080b41163874f38610f46f438e2c0757f9fd', local_dir='models/VoxCPM2')"
-python -m pip freeze > experiments/voxcpm2/requirements-resolved.txt
+python -m pip freeze > experiments/requirements-resolved.txt
 ```
 
-Simpan laporan hardware, versi lingkungan, konfigurasi, seed, dan output per run. Simpan audio sumber, salinan, bobot, serta hasil sintesis di penyimpanan lokal yang diizinkan proyek. [VoxCPM2 model card](https://huggingface.co/openbmb/VoxCPM2)
+See the [VoxCPM2 model card](https://huggingface.co/openbmb/VoxCPM2) for model license and usage details.
 
-## 4. Inferensi dan benchmark
+## 5. Inference and zero-shot benchmark
 
-Perintah tanpa `--execute` memvalidasi input dan menampilkan rencana. Contoh baseline memakai 12 pasangan teks Jepang dan Indonesia, termasuk contoh matematika serta teks reaksi yang sama pada delapan gaya.
+Running without `--execute` validates inputs and prints the plan without loading the model. `configs/benchmark.jsonl` contains paired Japanese and Indonesian prompts covering math explanations, questions, and style tests.
 
 ```sh
 python scripts/generate_voxcpm2.py --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --batch configs/benchmark.jsonl --output experiments/baseline
 ```
 
-Jalankan baseline dengan `--execute` setelah preflight GPU. Untuk pembanding zero-shot, jalankan batch yang sama ke direktori berbeda dengan `--reference-wav` yang menunjuk ke klip Yuuka asli yang sudah didengarkan dan `--voice-profile yuuka_original`. Gunakan referensi yang sama untuk Jepang dan Indonesia. Jika tersedia, jalankan `vits_a0` dan `vits_a1` sebagai dua profil terpisah. [Catatan referensi VITS](vits-references.md)
+Add `--execute` after GPU preflight to synthesize WAVs and sidecar JSON files (model version, reference, prompt, seed, and settings). For zero-shot voice cloning, write to a separate `--output` directory and pass `--reference-wav path/to/ref.wav --voice-profile profile_name`. Keep prompt IDs, styles, seeds, and generation parameters identical across runs when comparing models.
 
-Gunakan ID prompt, gaya, seed, dan parameter generasi yang sama saat membandingkan run. `language` adalah metadata `ja` atau `id`. Skrip menghasilkan WAV dan sidecar JSON berisi model, referensi, prompt, seed, dan pengaturan. Keluaran baseline disimpan pada semua tingkat kualitas.
+## 6. LoRA and full fine-tuning
 
-## 5. LoRA dan full fine-tuning
-
-Gunakan manifest train dan val yang sudah diekspor dari listening review. Perintah berikut hanya menampilkan rencana tanpa memuat model atau memakai GPU.
+Use reviewed train and validation manifests. Without `--execute`, the script prints the resolved plan without allocating GPU memory:
 
 ```sh
 python scripts/train_voxcpm2.py --mode lora --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --dataset-root data --run-dir experiments/lora-pilot
 python scripts/train_voxcpm2.py --mode full --model-dir models/VoxCPM2 --model-version openbmb/VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd --dataset-root data --run-dir experiments/full-pilot
 ```
 
-Pilih LoRA sebagai percobaan adaptasi pertama bila hasil benchmark zero-shot perlu peningkatan kemiripan suara. Setelah preflight dan persetujuan mode serta pengaturan training, tambahkan `--upstream-dir external/VoxCPM --preflight experiments/voxcpm2/hardware.json --execute`. Gunakan direktori run baru untuk tiap eksperimen. Trainer memakai satu GPU yang terlihat sebagai `cuda:0` dengan dukungan bfloat16 native. Mode full menggunakan jalur full fine-tuning bawaan versi ini, dengan AudioVAE dibekukan oleh trainer. [Trainer VoxCPM v2.0.3](https://github.com/OpenBMB/VoxCPM/blob/19b6bf7590025418821a86dcb817504e0ad7e5df/scripts/train_voxcpm_finetune.py)
+Start with LoRA before trying full fine-tuning. To run training, pass `--upstream-dir external/VoxCPM --preflight experiments/hardware.json --execute` with a new `--run-dir`. Training uses a single GPU (`cuda:0`) with native `bfloat16`. Full fine-tuning uses the upstream [VoxCPM v2.0.3 trainer](https://github.com/OpenBMB/VoxCPM/blob/19b6bf7590025418821a86dcb817504e0ad7e5df/scripts/train_voxcpm_finetune.py), which keeps AudioVAE frozen.
 
-Skrip membuat salinan manifest dengan path lokal PC di direktori run supaya dapat dibaca loader pada versi tersebut. Untuk menguji checkpoint LoRA, ulangi batch zero-shot dengan `--lora-dir` menunjuk ke direktori checkpoint. Untuk full fine-tuning, gunakan direktori checkpoint sebagai `--model-dir` dan ID checkpoint sebagai `--model-version`. Pertahankan referensi, prompt, seed, gaya, dan parameter inferensi dari baseline zero-shot.
+The launcher writes local-path copies of the manifests inside `--run-dir` for the upstream loader. To evaluate a LoRA checkpoint, rerun `scripts/generate_voxcpm2.py` with `--lora-dir path/to/checkpoint`. For a full fine-tuned checkpoint, point `--model-dir` at that checkpoint directory.
 
-## 6. Listening evaluation
+## 7. Listening evaluation
 
-Catat satu nilai 1–5 per aspek, per klip, dan per evaluator. Sertakan `run_id`, `prompt_id`, `language`, `evaluator`, dan `notes` agar sampel bisa ditelusuri ke WAV dan sidecar aslinya.
+Score each clip on a 1 to 5 scale with `run_id`, `prompt_id`, `language`, `evaluator`, and `notes`:
 
-| Aspek | Dasar penilaian |
+| Aspect | What to rate |
 | --- | --- |
-| Naturalness | Kelancaran, ritme, dan kealamian ucapan |
-| Pronunciation / intelligibility | Kejelasan kata dan pengucapan istilah matematika |
-| Speaker similarity | Kemiripan dengan identitas suara Yuuka pada referensi |
-| Prosody / expression adherence | Kesesuaian intonasi, tempo, dan ekspresi dengan instruksi |
+| Naturalness | Fluency, rhythm, and pacing |
+| Pronunciation / intelligibility | Word clarity and math terminology |
+| Speaker similarity | Match to the target reference voice |
+| Prosody / expression adherence | Alignment with the requested tone and tempo |
 
-Pemilik proyek menjadi evaluator utama untuk kemiripan, ekspresi, dan naturalness bahasa Indonesia. Pemilik proyek melakukan review awal Jepang dan melibatkan penutur Jepang yang kompeten untuk review akhir bila tersedia. Laporkan tiap aspek per bahasa dan jumlah penilai. Target rilis adalah minimal **4/5 pada setiap aspek untuk masing-masing bahasa**. Klaim kelulusan bergantung pada hasil listening evaluation. Simpan baseline di semua skor.
+Report scores separately for Japanese and Indonesian and include baseline outputs across all ratings. If your training set is Japanese-only, check Indonesian outputs carefully for accent drift or pronunciation regression. Use ASR metrics (CER for Japanese, WER for Indonesian) and automatic speaker similarity only as secondary diagnostics alongside listening evaluation.
 
-Gunakan ASR CER untuk Jepang dan WER untuk Indonesia sebagai pendukung, dengan aturan normalisasi dan versi ASR tercatat. Skor kemiripan speaker otomatis, jika digunakan, juga dicatat per bahasa. Saat membandingkan adaptasi, periksa perubahan setiap aspek dan bahasa, terutama pelafalan Indonesia sesudah training dari data Jepang.
+## 8. Training reports and notebooks
 
-## Training reports
+`scripts/plot_training_report.py` renders loss curves (diffusion, stop, and total loss), learning rate, gradient norm, peak VRAM, and optional held-out evaluation diagnostics into an offline HTML report, PNG/SVG charts, PDF, CSV, and `report-data.json`. It requires a fresh `--output-dir` and never runs training or inference.
 
-Sertakan grafik setelah run training dan evaluasi selesai: loss train/validation beserta komponennya, learning rate, gradient norm, peak CUDA memory, loss test sebelum/sesudah, serta diagnostik ASR per bahasa dan kondisi referensi. Gunakan titik log yang tersedia dan sebutkan interval pencatatannya; penurunan loss atau error ASR bukan persetujuan kualitas suara.
-
-Untuk format benchmark LoRA utama saat ini, jalankan dari root repo menggunakan environment yang sudah terpasang:
+For any instrumented run using `metrics.jsonl`:
 
 ```powershell
-.venv\Scripts\python.exe scripts/plot_training_report.py `
+.\.venv\Scripts\python.exe scripts\plot_training_report.py `
+  --run-dir experiments/my-run `
+  --output-dir experiments/my-run-report
+```
+
+To include paired baseline-vs-adapter diagnostics (using `metrics.jsonl`, `run.json`, `summary-final.json`, `test.jsonl`, `peak-vram.json`, and `heldout-test-loss.json`), add `--evaluation-dir`:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\plot_training_report.py `
   --run-dir experiments/voxcpm2/lora-main-20261211 `
   --evaluation-dir experiments/voxcpm2/zero-shot-readiness-20261211/lora-main-evaluation-20261211 `
-  --output-dir experiments/voxcpm2/zero-shot-readiness-20261211/lora-main-evaluation-20261211/training-report
+  --output-dir experiments/my-paired-report
 ```
 
-Pilih direktori output baru jika laporan sudah ada. Skrip menolak menimpa laporan dan tidak menjalankan training atau inferensi. Matplotlib tersedia melalui dependensi VoxCPM pada `requirements-gpu.txt`.
-
-Input run: `metrics.jsonl`, `run.json`, `summary-final.json`, `test.jsonl`, dan `peak-vram.json`. Input evaluasi: `heldout-test-loss.json`. Ringkasan run harus memuat pemilihan checkpoint dan `paired_diagnostics` dari evaluasi yang selesai. Format saat ini menggunakan lima kondisi referensi, lima prompt, dua gaya, dan dua bahasa (100 pasangan baseline/adapter); sesuaikan skrip jika rancangan benchmark berubah.
-
-Output berupa `index.html` yang dapat dibuka offline, tujuh grafik PNG/SVG, PDF tujuh halaman, CSV titik pengamatan, serta `report-data.json` berisi ringkasan, hash sumber, dan versi perangkat lunak. Grafik VRAM menunjukkan peak kumulatif allocator PyTorch. Error bar test menunjukkan rentang tiga seed noise pada setiap klip, bukan confidence interval atau tambahan sampel independen. ASR Jepang yang diperiksa ulang tetap diberi keterangan pada laporan.
-
-## Analisis log umum
-
-Untuk run instrumented lain, hilangkan `--evaluation-dir` agar grafik memakai `metrics.jsonl` saja. Output PNG/SVG/PDF memisahkan diffusion, stop, dan total loss, dengan update optimizer pada sumbu horizontal. Mean micro-batch digunakan bila tercatat; data yang tidak dicatat tidak diinterpolasi menjadi pengamatan baru. Contoh:
-
-```powershell
-.venv\Scripts\python.exe scripts/plot_training_report.py --run-dir experiments/voxcpm2/lora-maximum-20261212 --output-dir experiments/maximum-loss-analysis
-```
-
-Notebook `notebooks/dataset_audit.ipynb` dan `notebooks/training_analysis.ipynb` membaca artefak yang tersedia tanpa menjalankan training atau inferensi.
+Matplotlib is pulled in through `requirements-gpu.txt`. `notebooks/dataset_audit.ipynb` and `notebooks/training_analysis.ipynb` provide read-only exploration of saved artifacts.

@@ -1,67 +1,76 @@
 # Yuuka VoxCPM2
 
-An experimental Japanese–Indonesian speech project built around **VoxCPM2**, exploring a consistent Hayase Yuuka voice for mathematical explanations, questions, and natural conversation.
-
-The long-term goal is to provide the voice engine for **Yuuka Mathwife**. This repository brings together reference-based voice cloning, dataset preparation, LoRA adaptation, and reproducible listening comparisons. VoxCPM2 is its central model architecture.
+An experimental Japanese and Indonesian TTS project built on VoxCPM2 for Hayase Yuuka's voice, intended as the voice engine for Yuuka Mathwife. It covers dataset preparation, reference-based zero-shot cloning, LoRA fine-tuning, evaluation, and a local Gradio studio.
 
 ## What it does
 
-- Prepares game and ASMR recordings, transcripts, segments, and auditable training manifests.
-- Generates speech using existing Yuuka reference audio.
-- Compares models using identical Japanese and Indonesian prompts, references, settings, and seeds.
-- Tracks loss components, checkpoints, VRAM, and held-out evaluation results.
-- Provides **Yuuka TTS Studio**, a local interface for selecting preserved models and generating downloadable WAVs.
+- Prepares game and ASMR recordings, transcripts, segments, and training manifests.
+- Generates speech from local reference audio using VoxCPM2 controllable cloning.
+- Compares models across identical Japanese and Indonesian prompts, references, settings, and seeds.
+- Plots loss components, learning rate, gradient norms, VRAM, and held-out test metrics from saved logs.
+- Serves Yuuka TTS Studio, a local Gradio interface for switching between preserved adapters on one foundation model.
 
-## Use Yuuka TTS Studio
+## Yuuka TTS Studio
 
-On the configured Windows PC, run from the repository root:
+After setting up Python 3.11, downloading the VoxCPM2 weights, and adding local reference audio (see [docs/deployment.md](docs/deployment.md)), run from the repository root:
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 scripts\studio.py
 ```
 
-Open **http://127.0.0.1:7860**. Enter Japanese or Indonesian text, choose a model and checkpoint, select a Yuuka reference, and generate. Start with CFG **2**, **10** diffusion steps, and seed **42**. Denoising and normalization are disabled.
+Alternatively, run `& '.\scripts\start_studio.ps1'` in PowerShell, or `python scripts/studio.py` on Linux/macOS.
 
-The Studio keeps one foundation in memory and switches compatible LoRA adapters. WAVs and generation metadata are saved under `experiments/studio/`, separately from training artifacts. See the [Studio guide](docs/studio.md) for model selection, preservation, and local operation.
+Open `http://127.0.0.1:7860`, enter Japanese or Indonesian text, pick a model and reference, and generate. The default settings are CFG `2`, `10` diffusion steps, and seed `42`, with denoising and text normalization turned off.
 
-## Current status
+The Studio keeps one VoxCPM2 foundation loaded in GPU memory and swaps compatible LoRA adapters in place. Outputs and metadata JSON files are written to `experiments/studio/`. See [docs/studio.md](docs/studio.md) for registry configuration and local operation.
 
-The adaptation experiments are complete. Preserved models include:
+## Experiment summary
+
+The local LoRA experiments used the `openbmb/VoxCPM2` foundation with rank/alpha `32`:
 
 | Model | Training data | Completed optimizer updates |
 |---|---|---:|
-| Foundation VoxCPM2 | Original pretrained model | — |
-| Main LoRA | 41 clips | 100 |
-| Expanded LoRA | 542 auto-approved clips | 300 |
-| Maximum LoRA | 837 audio–text pairs from 831 source clips | 950, stopped early |
+| Foundation VoxCPM2 | Original pretrained model | - |
+| Main LoRA | 41 clips | `100` |
+| Expanded LoRA | 542 auto-approved clips | `300` |
+| Maximum LoRA | 837 audio-text pairs from 831 source clips | `950` (early stop; update `900` selected by val diffusion loss) |
 
-The Maximum run retains checkpoints throughout training, including updates **300**, **900**, and **950**. Update 900 was selected by validation diffusion loss. Foundation remains the Studio default; numerical improvements and successful inference do not establish better voice similarity or naturalness.
+Foundation remains the Studio default. Lower validation loss and passing ASR checks do not establish better voice similarity or naturalness without listening evaluation.
 
-No additional training is scheduled. Existing checkpoints, datasets, logs, and listening comparisons remain in their original locations. The model registry references the original weights and records duplicate checkpoint aliases without copying or merging adapters.
+Raw audio, datasets, model weights, and training checkpoints are excluded from Git. `configs/models.json` stores the registry schema and relative paths from local runs; a fresh clone needs `models/VoxCPM2/` plus any local reference WAVs or LoRA checkpoints you register.
 
-## Repository guide
+## Repository layout
 
 | Path | Purpose |
 |---|---|
-| [`yuuka/`](yuuka/) | Reusable dataset, training, inference, evaluation, and reporting code |
-| [`scripts/`](scripts/) | Lightweight entry points, including compatible historical CLI names |
+| [`yuuka/`](yuuka/) | Dataset, training, inference, evaluation, and reporting modules |
+| [`scripts/`](scripts/) | CLI entry points, including compatible legacy script names |
 | [`configs/`](configs/) | Source selection, benchmark prompts, training recipes, and model registry |
-| [`notebooks/`](notebooks/) | Read-only dataset and training-log analysis |
-| [`tests/`](tests/) | Compatibility, preservation, and adapter-switching checks |
-| [`docs/deployment.md`](docs/deployment.md) | Environment and dataset workflow guide |
-| [`docs/architecture.md`](docs/architecture.md) | Directory responsibilities and migration mapping |
-| [`PRD.md`](PRD.md) | Product goals and longer-term direction |
-| `data/`, `models/`, `external/`, `experiments/` | Local data, weights, pinned dependencies, and experiment history; generally excluded from Git |
+| [`notebooks/`](notebooks/) | Read-only dataset and training-log exploration |
+| [`tests/`](tests/) | Compatibility, preservation, and adapter-switching tests |
+| [`docs/deployment.md`](docs/deployment.md) | Environment setup, dataset workflow, inference, and training guide |
+| [`docs/architecture.md`](docs/architecture.md) | Directory layout and legacy CLI compatibility |
+| [`docs/studio.md`](docs/studio.md) | Gradio UI, model registry, and local operation |
+| `data/`, `models/`, `external/`, `experiments/` | Local audio, weights, pinned dependencies, and run outputs (ignored by Git) |
 
-Historical `experiments/voxcpm2/` paths are preserved for reproducibility. New outputs use `experiments/<name>/` directly. Configuration files are flat under `configs/`.
+## Setup
 
-## Setup Python
+Use Python 3.11 and a local `.venv`. CPU preparation dependencies live in `requirements.txt`; GPU inference and training dependencies live in `requirements-gpu.txt`. Follow [docs/deployment.md](docs/deployment.md) for full installation steps.
 
-Use **Python 3.11** and a local `.venv`. CPU preparation dependencies are in `requirements.txt`; GPU dependencies are in `requirements-gpu.txt`. Follow the [deployment guide](docs/deployment.md) when setting up a new PC. The configured PC already has the working environment and checkpoints; launching Studio does not reinstall or download them.
+Scripts run directly without installing the package. For editable development or the pinned Gradio UI extra:
 
-Direct script commands work without a package installation. For development, optional editable installation is `python -m pip install -e .`; the `studio` extra pins the tested Gradio version. Tests run with `python -m unittest discover -s tests -v`.
+```powershell
+python -m pip install -e .
+python -m pip install -e ".[studio]"
+```
 
-Saved logs can be plotted without training or inference:
+Run the CPU test suite with:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Plot logs from a completed run without running training or inference:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\plot_training_report.py `
@@ -69,12 +78,10 @@ Saved logs can be plotted without training or inference:
   --output-dir experiments/maximum-loss-analysis
 ```
 
-Choose a new output directory for each report. The existing main-run paired report remains available through the same command with `--evaluation-dir`.
+Pick a new `--output-dir` for each report. Pass `--evaluation-dir` to include paired before/after metrics.
 
-## Where it is heading
+## License and disclaimer
 
-Future work focuses on a practical inference interface, repeatable listening evaluation, expressive delivery for explanations, and integration into Yuuka Mathwife. Further adaptation would require a separate experiment decision informed by listening results.
+Source code in this repository is licensed under the Apache License 2.0 ([LICENSE](LICENSE)), matching upstream [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM).
 
-A potential open-source release would share reusable code, configurations, analysis methods, and examples that others can use with their own permitted audio. A project license and contribution guidelines still need to be established. Repository access does not grant redistribution rights to third-party recordings, character assets, or model weights.
-
-This is an independent fan research project centered on Hayase Yuuka from Blue Archive, with no official affiliation.
+This is an independent fan research project centered on Hayase Yuuka from Blue Archive, with no affiliation with Nexon Games or Yostar. No third-party voice recordings, character assets, or model weights are distributed here. Supply your own permitted audio and download `openbmb/VoxCPM2` directly from Hugging Face.

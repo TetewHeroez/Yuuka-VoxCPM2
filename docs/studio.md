@@ -1,80 +1,51 @@
 # Yuuka TTS Studio
 
-The Studio runs locally on the existing Python 3.11 / RTX 4090 environment. It
-uses the same VoxCPM2 `generate(..., reference_wav_path=...)` controllable cloning
-path as the completed evaluations.
+Yuuka TTS Studio is a local Gradio interface for generating Japanese and Indonesian speech using VoxCPM2 `generate(..., reference_wav_path=...)` controllable cloning. It runs on Python 3.11 with a CUDA GPU (tested on an RTX 4090 24 GB).
 
-From the repository root in PowerShell:
+After setting up the GPU environment and downloading `models/VoxCPM2/` (see [deployment.md](deployment.md)), install the Studio extra:
+
+```powershell
+python -m pip install -e ".[studio]"
+```
+
+This pins Gradio `6.17.3`. Launch from the repository root in PowerShell:
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 scripts\studio.py
 ```
 
-Alternatively, `& '.\scripts\start_studio.ps1'` locates the project environment
-automatically. Open **http://127.0.0.1:7860**. Change the port with `--port 7861`.
-The existing `.venv` already contains Gradio 6.17.3; there is no setup or model
-download step for this PC. A new installation can use the `studio` optional extra.
+Alternatively, run `& '.\scripts\start_studio.ps1'` from any directory in PowerShell, or `python scripts/studio.py` on Linux/macOS. Open `http://127.0.0.1:7860`. Use `--port 7861` to change the port, `--registry` to pass a custom registry JSON, or `--output` to change the output directory.
 
-1. Enter Japanese or Indonesian text and choose its language label.
-2. Choose the model family, then the completed optimizer update.
-3. Select a Yuuka reference and optionally listen to its preview.
-4. Start with CFG **2**, diffusion steps **10**, and seed **42**.
-5. Generate, listen, and download the WAV or metadata JSON.
+1. Enter Japanese or Indonesian text and pick its language label.
+2. Choose a model family and optimizer update checkpoint.
+3. Select a reference audio clip and optionally play its preview.
+4. Start with CFG `2`, `10` diffusion steps, and seed `42`.
+5. Generate, play back, and download the WAV or metadata JSON.
 
-Language is recorded as metadata; VoxCPM2 infers speech from the text. No hidden
-style prompt, text normalization, denoising, or loudness normalization is applied.
-For long passages, use separate paragraphs. The local interface accepts up to
-2,000 characters per request and keeps the evaluation generation cap of 512 frames.
+The language selection is metadata only; VoxCPM2 infers pronunciation from the input text. No hidden style prompt, text normalization, denoising, or loudness normalization is applied. For long passages, generate one paragraph at a time. The UI accepts up to 2,000 characters per request and keeps the evaluation cap of 512 frames.
 
-## Models and preservation
+## Models and registry
 
-`configs/models.json` is the inference registry. It points to one foundation in
-`models/VoxCPM2/` and original adapter files in historical experiment directories.
-It includes all readable retained checkpoints, not just the final checkpoints.
-Identical adapter files are represented once, with every original path recorded
-as an alias. Update numbers come from the saved scheduler, because older folder
-names are zero-based and some final snapshots are one-based aliases.
+`configs/models.json` is the inference registry. It uses relative paths pointing to `models/VoxCPM2/`, local LoRA adapter files, and local reference WAVs (all excluded from Git). Identical adapter files appear once with duplicate checkpoint directories listed as aliases. Update numbers come from the saved scheduler state, since older checkpoint folder names are zero-based while final snapshots can be one-based aliases.
 
-The UI defaults to Foundation. Within the Maximum family, update 900 is the
-default because the completed run selected it by validation diffusion loss;
-300 and 950 are also selectable. This selection is not a listening-quality claim.
+If you clone the repository without the local experiment archives, write a custom registry JSON containing only the foundation (and any checkpoints or reference WAVs you provide) and pass `--registry path/to/models.json`. To inventory local checkpoints automatically into a new registry file, run:
 
-The foundation stays in GPU memory. Compatible LoRA configurations reuse it;
-incompatible configurations trigger a fresh foundation load with the new adapter
-structure. Every changed adapter is checked for complete keys, finite values,
-matching shapes, SHA-256, and exact parameter contents after dtype conversion.
-Foundation selection disables every LoRA layer. One lock and a single GPU queue
-prevent concurrent requests from mixing adapters or random seeds.
+```powershell
+python -m yuuka.models --output experiments/my-inventory --registry configs/my-models.json
+```
 
-Generated files use unique names under `experiments/studio/`. Each WAV has a JSON
-sidecar with text, language, reference, checkpoint, weight hash, LoRA config,
-settings, seed, runtime, latency, peak allocated VRAM, and load verification.
-`experiments/studio-cache/` is Gradio's separate serving cache.
+The UI defaults to Foundation. In the Maximum family, update `900` is preselected because validation diffusion loss picked it during that run; updates `300` and `950` are also selectable. Lower validation loss does not prove better perceptual similarity or naturalness.
 
-The local inventory is in `experiments/model-inventory-20261213/`. Its JSON includes
-absolute paths, exact byte sizes, hashes, configuration and tensor shapes for all
-checkpoints, including optimizer/scheduler state. The verification subdirectory
-contains matched JP–ID samples and an offline listening page. Technical generation
-checks do not establish naturalness or voice similarity.
+The foundation model stays resident in GPU memory. Compatible LoRA configs swap weights in place; incompatible configs reload the foundation with the matching adapter structure. Every adapter swap checks for complete keys, finite values, matching shapes, SHA-256 hash, and exact GPU parameter values after dtype conversion. Selecting Foundation disables all LoRA layers. A lock and single-item GPU queue prevent concurrent requests from mixing adapters or seeds.
 
-To preserve the models on another drive, copy the foundation folder, desired
-adapter directories with `lora_config.json`, the registry, references, and the
-inventory receipt. Preserve full run folders for training reproducibility.
-Adapters alone cannot synthesize speech. Optimizer/scheduler files are unnecessary
-for inference but remain part of the preserved experiment history.
+Generated files are written with unique names under `experiments/studio/`. Each WAV has a sidecar JSON recording text, language, reference, checkpoint, weight hash, LoRA config, settings, seed, runtime, latency, peak allocated VRAM, and load verification. Gradio uses `experiments/studio-cache/` as its separate serving cache.
+
+When backing up models to another drive, copy `models/VoxCPM2/`, the needed adapter directories (with `lora_config.json`), the registry JSON, reference WAVs, and the inventory receipt. Adapters alone cannot synthesize speech. Optimizer and scheduler files are only needed to resume or inspect training, not for inference.
 
 ## Local operation
 
-The server binds to loopback and disables Gradio sharing and analytics. It does
-not upload audio or model weights. Stop it with Ctrl+C in its terminal; stopping
-the server releases its cached model. Initial startup includes foundation hash
-verification, model loading, and one initialization generation whose waveform is
-not saved. The pinned runtime's first forward differed from later repeats in a
-local test; warming it before serving requests restored repeatable seeded WAVs.
-Subsequent compatible adapter changes avoid reloading the foundation.
+The server binds to `127.0.0.1` and disables Gradio sharing and analytics. It does not upload audio or weights. Stop it with Ctrl+C to release GPU memory.
 
-Missing files, changed hashes, incompatible tensor shapes, and generation errors
-are reported explicitly rather than silently substituting another model.
+Startup verifies foundation hashes, loads the model, and runs one unsaved warm-up generation. On the pinned runtime, the first forward pass produced a slightly different waveform from repeated seeded runs; warming up before serving restores repeatable seeded WAVs. Later compatible adapter swaps do not reload the foundation.
 
-API behavior follows the installed [Gradio Blocks](https://www.gradio.app/docs/gradio/blocks)
-and [Audio](https://www.gradio.app/docs/gradio/audio) interfaces.
+Missing files, hash mismatches, incompatible tensor shapes, and generation errors fail loudly instead of silently substituting another model. API behavior follows the installed [Gradio Blocks](https://www.gradio.app/docs/gradio/blocks) and [Audio](https://www.gradio.app/docs/gradio/audio) interfaces.
