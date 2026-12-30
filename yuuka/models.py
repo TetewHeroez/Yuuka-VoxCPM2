@@ -45,7 +45,7 @@ def inspect_models(output, registry_path):
                'update': None, 'weights': None, 'lora_config': None, 'aliases': []}]
     names = {'lora-main-20261211': ('main', 'LoRA 100 / 41 clips', 100),
              'lora-auto-expanded-20261212': ('expanded', 'LoRA 300 / 542 clips', 300),
-             'lora-maximum-20261212': ('maximum', 'LoRA Maximum / 837 pairs', 900),
+             'lora-maximum-20261212': ('maximum', 'LoRA Maximum / 837 pairs', 950),
              'lora-reviewed-20261211': ('pilot', 'Historical pilot', 4)}
     checkpoints, failures, unique = [], [], {}
     # Search all experiment paths, not just the four known run directories.
@@ -109,11 +109,12 @@ def inspect_models(output, registry_path):
         if digest != row['reference_sha256']:
             raise ValueError(f'Reference changed: {path}')
         references.append({'id': row['reference_id'], 'path': relative(path), 'sha256': digest})
+    default_id = 'maximum-950' if any(entry['id'] == 'maximum-950' for entry in models) else 'foundation'
     registry = {'schema_version': 1, 'foundation': {'path': relative(foundation),
                 'files': {relative(Path(f['path'])): f['sha256'] for f in foundation_files}},
                 'models': models, 'references': references,
-                'defaults': {'cfg_value': 2.0, 'inference_timesteps': 10, 'seed': 42,
-                             'normalize': False, 'denoise': False}}
+                'defaults': {'model_id': default_id, 'cfg_value': 2.0, 'inference_timesteps': 10,
+                             'seed': 42, 'normalize': False, 'denoise': False}}
     inventory = {'created_at': datetime.now(timezone.utc).isoformat(), 'foundation': foundation_files,
                  'checkpoints': checkpoints, 'failures': failures, 'registry': str(registry_path.resolve()),
                  'unique_adapters': len(models) - 1, 'checkpoint_directories': len(checkpoints),

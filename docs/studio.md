@@ -34,7 +34,7 @@ If you clone the repository without the local experiment archives, write a custo
 python -m yuuka.models --output experiments/my-inventory --registry configs/my-models.json
 ```
 
-The UI defaults to Foundation. In the Maximum family, update `900` is preselected because validation diffusion loss picked it during that run; updates `300` and `950` are also selectable. Lower validation loss does not prove better perceptual similarity or naturalness.
+The UI defaults to `LoRA Maximum` update `950` (`defaults.model_id` in `configs/models.json`, selected by listening review) when its local weights exist, and falls back to Foundation otherwise. Updates `300` and `900` remain selectable in the Maximum family. Lower validation loss does not prove better perceptual similarity or naturalness.
 
 The foundation model stays resident in GPU memory. Compatible LoRA configs swap weights in place; incompatible configs reload the foundation with the matching adapter structure. Every adapter swap checks for complete keys, finite values, matching shapes, SHA-256 hash, and exact GPU parameter values after dtype conversion. Selecting Foundation disables all LoRA layers. A lock and single-item GPU queue prevent concurrent requests from mixing adapters or seeds.
 

@@ -8,16 +8,33 @@ from yuuka.inference import InferenceSession
 from yuuka.runtime import PROJECT_ROOT
 
 
+def default_model_id(session):
+    candidate = session.registry.get('defaults', {}).get('model_id')
+    if candidate in session.entries:
+        weights = session.entries[candidate].get('weights')
+        if weights is None or resolve(weights).is_file():
+            return candidate
+    return 'foundation'
+
+
+def family_checkpoints(session, family):
+    entries = [entry for entry in session.entries.values() if entry['family'] == family]
+    entries.sort(key=lambda entry: entry['update'] or 0)
+    selected = next((entry['id'] for entry in entries if entry.get('preferred')), entries[-1]['id'])
+    return [(entry['label'], entry['id']) for entry in entries], selected
+
+
 def build_app(session):
     import gradio as gr
     families = list(dict.fromkeys(entry['family'] for entry in session.entries.values()))
     references = list(session.references)
+    initial_id = default_model_id(session)
+    initial_family = session.entries[initial_id]['family']
+    initial_choices, _ = family_checkpoints(session, initial_family)
 
     def choices(family):
-        entries = [entry for entry in session.entries.values() if entry['family'] == family]
-        entries.sort(key=lambda entry: entry['update'] or 0)
-        selected = next((entry['id'] for entry in entries if entry.get('preferred')), entries[-1]['id'])
-        return gr.Dropdown(choices=[(entry['label'], entry['id']) for entry in entries], value=selected)
+        options, selected = family_checkpoints(session, family)
+        return gr.Dropdown(choices=options, value=selected)
 
     def generate(text, language, checkpoint, reference, cfg, steps, seed):
         path, metadata = session.generate(text, language, checkpoint, reference, cfg, steps, seed)
@@ -33,8 +50,8 @@ def build_app(session):
                                   value='先生、一緒に計算を確認しましょう。')
                 language = gr.Radio([('Japanese', 'ja'), ('Indonesian', 'id')], value='ja', label='Language')
                 with gr.Row():
-                    family = gr.Dropdown(families, value='Foundation', label='Model')
-                    checkpoint = gr.Dropdown([('VoxCPM2 foundation', 'foundation')], value='foundation', label='Checkpoint')
+                    family = gr.Dropdown(families, value=initial_family, label='Model')
+                    checkpoint = gr.Dropdown(initial_choices, value=initial_id, label='Checkpoint')
                 reference = gr.Dropdown(references, value=references[0], label='Yuuka reference')
                 preview = gr.Audio(value=str(resolve(session.references[references[0]]['path'])),
                                    label='Reference preview', interactive=False, type='filepath', buttons=['download'])
@@ -72,7 +89,7 @@ def main():
     import torch
     torch.set_num_threads(6)
     session = InferenceSession(load_registry(args.registry), args.output)
-    session.select('foundation')
+    session.select(default_model_id(session))
     app = build_app(session)
     app.queue(default_concurrency_limit=1, max_size=16).launch(
         server_name='127.0.0.1', server_port=args.port, share=False, show_error=True,

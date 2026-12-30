@@ -35,7 +35,7 @@ The local LoRA experiments used the `openbmb/VoxCPM2` foundation with rank/alpha
 | Expanded LoRA | 542 auto-approved clips | `300` |
 | Maximum LoRA | 837 audio-text pairs from 831 source clips | `950` (early stop; update `900` selected by val diffusion loss) |
 
-Foundation remains the Studio default. Lower validation loss and passing ASR checks do not establish better voice similarity or naturalness without listening evaluation.
+`LoRA Maximum` update `950` (`maximum-950`) is configured as the Studio default after listening evaluation, falling back to Foundation when local adapter files are absent. Foundation, LoRA 100, LoRA 300, and Maximum updates `300` (lowest validation total and stop loss) and `900` (lowest validation diffusion loss) remain selectable. Lower validation loss and passing ASR checks do not establish better voice similarity or naturalness without listening evaluation.
 
 Raw audio, datasets, model weights, and training checkpoints are excluded from Git. `configs/models.json` stores the registry schema and relative paths from local runs; a fresh clone needs `models/VoxCPM2/` plus any local reference WAVs or LoRA checkpoints you register.
 

@@ -166,6 +166,31 @@ class WorkflowTests(unittest.TestCase):
                 self.assertFalse(session.model.enabled)
                 self.assertIsNone(session.active_id)
 
+    def test_studio_default_model_selection(self):
+        from types import SimpleNamespace
+        from yuuka.models import load_registry
+        from yuuka.studio import default_model_id
+
+        registry = load_registry()
+        entries = {entry['id']: entry for entry in registry['models']}
+        self.assertEqual(registry['defaults']['model_id'], 'maximum-950')
+        self.assertIs(entries['maximum-950']['preferred'], True)
+        self.assertIs(entries['maximum-900']['preferred'], False)
+
+        with tempfile.TemporaryDirectory() as temp:
+            weights = Path(temp) / 'lora_weights.safetensors'
+            weights.write_bytes(b'placeholder')
+            session = SimpleNamespace(
+                registry={'defaults': {'model_id': 'maximum-950'}},
+                entries={'foundation': {'id': 'foundation', 'weights': None},
+                         'maximum-950': {'id': 'maximum-950', 'weights': str(weights)}},
+            )
+            self.assertEqual(default_model_id(session), 'maximum-950')
+            weights.unlink()
+            self.assertEqual(default_model_id(session), 'foundation')
+            session.registry = {'defaults': {}}
+            self.assertEqual(default_model_id(session), 'foundation')
+
     def test_generic_report_handles_different_metrics(self):
         from yuuka.reporting import plot_loss_curves
         with tempfile.TemporaryDirectory() as temp:

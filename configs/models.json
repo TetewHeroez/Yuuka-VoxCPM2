@@ -761,7 +761,7 @@
         ]
       },
       "tensor_count": 384,
-      "preferred": false,
+      "preferred": true,
       "aliases": [
         "experiments/voxcpm2/lora-maximum-20261212/checkpoints/latest",
         "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000949",
@@ -1501,7 +1501,7 @@
         ]
       },
       "tensor_count": 384,
-      "preferred": true,
+      "preferred": false,
       "aliases": [
         "experiments/voxcpm2/lora-maximum-20261212/checkpoints/step_0000899"
       ]
@@ -1660,6 +1660,7 @@
     }
   ],
   "defaults": {
+    "model_id": "maximum-950",
     "cfg_value": 2.0,
     "inference_timesteps": 10,
     "seed": 42,
