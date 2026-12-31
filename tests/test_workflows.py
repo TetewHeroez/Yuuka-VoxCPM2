@@ -1,7 +1,9 @@
 """CPU checks for migration, immutable outputs, and adapter switching. No training."""
 import ast
+import asyncio
 import importlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -12,10 +14,160 @@ from unittest.mock import patch
 from yuuka.runtime import PROJECT_ROOT, resolve_config_path
 from yuuka.runs import load_metrics, read_jsonl, write_json, sha256
 from yuuka.inference import InferenceSession
+from yuuka.models import build_portable_registry, load_registry
 from yuuka.training.stopping import TrendStop
 
 
+class PortableStudioTests(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name).resolve()
+        self.foundation = self.root / 'snapshot'
+        self.assets = self.root / 'Drive assets'
+        self.output = self.root / 'runtime' / 'models.json'
+        self.assets.mkdir()
+        write_json(self.foundation / 'config.json', {'architecture': 'voxcpm2'})
+        for name in ('tokenizer.json', 'model.safetensors', 'audiovae.pth'):
+            (self.foundation / name).write_bytes(b'fixture')
+        write_json(self.foundation / '.cache' / 'download.json', {})
+
+    def build(self, **kwargs):
+        return build_portable_registry(self.foundation, assets_dir=self.assets,
+                                       output_registry=self.output, **kwargs)
+
+    def adapter(self, name, shapes):
+        import torch
+        from safetensors.torch import save_file
+        folder = self.assets / name
+        write_json(folder / 'lora_config.json', {'lora_config': {'r': 2, 'enable_lm': True}})
+        weights = folder / 'lora_weights.safetensors'
+        save_file({key: torch.zeros(shape) for key, shape in shapes.items()}, str(weights))
+        return weights
+
+    def test_nested_adapter_and_renamed_reference(self):
+        from yuuka.studio import default_model_id
+        weights = self.adapter('models/one', {'q.lora_A': (2, 4), 'q.lora_B': (8, 2)})
+        clip = self.assets / 'samples' / 'renamed.WAV'
+        clip.parent.mkdir()
+        with wave.open(str(clip), 'wb') as wav:
+            wav.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+            wav.writeframes(bytes(320))
+        metadata = self.root / 'configs' / 'models.json'
+        text = load_registry()['references'][0]['text']
+        write_json(metadata, {'references': [{'id': 'original', 'sha256': sha256(clip), 'text': text}]})
+        before = {p: sha256(p) for p in self.assets.rglob('*') if p.is_file()}
+        self.build(reference_metadata=metadata)
+        session = InferenceSession(load_registry(self.output), self.root / 'generated')
+        self.assertEqual(len(session.entries), 2)
+        entry = session.entries[default_model_id(session)]
+        self.assertEqual(entry['weights'], str(weights))
+        self.assertEqual(entry['sha256'], sha256(weights))
+        self.assertEqual(entry['tensor_count'], 2)
+        self.assertEqual(next(iter(session.references.values()))['text'], text)
+        self.assertEqual(before, {p: sha256(p) for p in self.assets.rglob('*') if p.is_file()})
+
+    def test_foundation_only_and_cache_exclusion(self):
+        registry = self.build()
+        self.assertEqual([m['id'] for m in registry['models']], ['foundation'])
+        self.assertEqual(registry['defaults']['model_id'], 'foundation')
+        self.assertEqual(registry['references'], [])
+        expected = {str(p): sha256(p) for p in self.foundation.iterdir() if p.is_file()}
+        self.assertEqual(load_registry(self.output)['foundation']['files'], expected)
+        self.assertEqual(self.build(), registry)
+
+    def test_invalid_adapter_keeps_previous_registry(self):
+        self.build()
+        saved = self.output.read_bytes()
+        for i, shapes in enumerate([{'q.weight': (2, 4)}, {'q.lora_A': (2, 4)},
+                                    {'q.lora_A': (2, 4), 'q.lora_B': (4, 3)}]):
+            with self.subTest(shapes=shapes):
+                weights = self.adapter(str(i), shapes)
+                with self.assertRaisesRegex(ValueError, 'lora_weights'):
+                    self.build()
+                self.assertEqual(saved, self.output.read_bytes())
+                weights.unlink()
+
+    def test_protected_registry_destinations(self):
+        desktop = self.root / 'configs/models.json'
+        with patch('yuuka.models.DEFAULT_REGISTRY', desktop):
+            for target in (self.assets / 'nested/models.json', self.foundation / 'config.json', desktop):
+                with self.assertRaises(ValueError):
+                    build_portable_registry(self.foundation, assets_dir=self.assets, output_registry=target)
+        self.assertFalse((self.assets / 'nested').exists())
+
+    def test_failed_write_preserves_registry_and_removes_temporary_file(self):
+        previous = self.build()
+        with patch('yuuka.models.json.dump', side_effect=OSError('Disk full')):
+            with self.assertRaisesRegex(OSError, 'Disk full'):
+                self.build()
+        self.assertEqual(load_registry(self.output), previous)
+        self.assertEqual(list(self.output.parent.iterdir()), [self.output])
+
+    def test_studio_cli_defaults_and_opt_in(self):
+        from yuuka.studio import parse_args
+        local = parse_args([])
+        self.assertFalse(local.share)
+        self.assertEqual(local.server_name, '127.0.0.1')
+        self.assertEqual(local.registry, PROJECT_ROOT / 'configs/models.json')
+        shared = parse_args(['--share', '--server-name', 'localhost'])
+        self.assertTrue(shared.share)
+        self.assertEqual(shared.server_name, 'localhost')
+
+    def test_app_without_references(self):
+        from yuuka.studio import build_app
+        session = InferenceSession(self.build(), self.root / 'generated')
+
+        async def create_app():
+            # Give Gradio's queue locks one running loop that the test can close.
+            return build_app(session)
+
+        with patch.dict(os.environ, GRADIO_ANALYTICS_ENABLED='False', GRADIO_TEMP_DIR=str(self.root / 'cache')):
+            app = asyncio.run(create_app())
+        components = {c['props'].get('label'): c for c in app.config['components']}
+        upload = components['Custom reference audio (optional upload)']
+        self.assertIn('upload', upload['props']['sources'])
+        generate = next(d for d in app.config['dependencies'] if d['api_name'] == 'generate')
+        self.assertIn(upload['id'], generate['inputs'])
+        self.assertIn('voice_design', dict(components['Generation mode']['props']['choices']).values())
+        self.assertIsNone(session.model)
+
+
 class WorkflowTests(unittest.TestCase):
+    def test_studio_uses_english_for_gradio_controls(self):
+        import httpx
+        from starlette.applications import Starlette
+        from yuuka.studio import EnglishControls, english_ui
+
+        options = english_ui()
+        self.assertFalse(options['ssr_mode'])
+        packs = EnglishControls(None).packs
+        app = Starlette(middleware=options['app_kwargs']['middleware'])
+
+        async def check_assets():
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url='http://test') as client:
+                for language in ('id', 'ja'):
+                    pack = next(p for p in packs if p.startswith(language + '-'))
+                    response = await client.get('/assets/' + pack, headers={'Accept-Language': language})
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.text, 'export default {};')
+                    self.assertIn('javascript', response.headers['content-type'])
+                    self.assertEqual((await client.get('/references/' + pack)).status_code, 404)
+                self.assertEqual((await client.get('/assets/other.js')).status_code, 404)
+
+        asyncio.run(check_assets())
+
+    def test_english_listening_form_preserves_rating_values(self):
+        from yuuka.evaluation.listening import render_page
+        page = render_page(['p01', 'p02'])
+        self.assertIn('<html lang="en">', page)
+        self.assertIn('aria-label="Pair 2, clip B"', page)
+        self.assertIn('Download ratings', page)
+        self.assertIn('Optional notes', page)
+        self.assertEqual(page.count('<option value="tie">Tie</option>'), 8)
+        self.assertEqual(page.count('<option>A</option><option>B</option>'), 8)
+
     def test_old_script_imports_are_same_module(self):
         sys.path.insert(0, str(PROJECT_ROOT / 'scripts'))
         try:

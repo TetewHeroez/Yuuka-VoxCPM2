@@ -10,25 +10,25 @@ import wave
 
 
 CRITERIA = {
-    "clarity": "Vokal lebih jelas",
-    "background": "Latar lebih bersih",
-    "artifacts": "Artefak atau suara pecah lebih sedikit",
-    "overall": "Pilihan untuk voice model",
+    "clarity": "Clearer voice",
+    "background": "Less background noise",
+    "artifacts": "Fewer artifacts or audible distortions",
+    "overall": "Preferred clip for voice modeling",
 }
 
 
 def render_page(pair_ids):
     groups = []
     for number, pair in enumerate(pair_ids, 1):
-        groups.append(f'<fieldset data-pair="{pair}"><legend>Pasangan {number}</legend>')
+        groups.append(f'<fieldset data-pair="{pair}"><legend>Pair {number}</legend>')
         for label in ("A", "B"):
-            groups.append(f'<label>{label} <audio aria-label="Pasangan {number}, {label}" '
+            groups.append(f'<label>{label} <audio aria-label="Pair {number}, clip {label}" '
                           f'controls preload="metadata" src="{pair}_{label}.wav"></audio></label>')
         for criterion, label in CRITERIA.items():
             groups.append(f'<label>{label} <select name="{criterion}" required>'
-                          '<option value="">Pilih</option><option>A</option><option>B</option>'
-                          '<option value="tie">Sama</option></select></label>')
-        groups.append('<label>Catatan opsional <textarea name="notes" rows="2"></textarea></label></fieldset>')
+                          '<option value="">Choose</option><option>A</option><option>B</option>'
+                          '<option value="tie">Tie</option></select></label>')
+        groups.append('<label>Optional notes <textarea name="notes" rows="2"></textarea></label></fieldset>')
     template = Path(__file__).with_name("listening.html").read_text(encoding="utf-8")
     return template.replace("<!-- pairs -->", "\n".join(groups))
 

@@ -68,7 +68,13 @@ class InferenceSession:
         self.foundation_verified = False
         self.warmup_seconds = 0.0
 
-    def _load_foundation(self, config):
+    def preload(self, model_id):
+        """Prepare model weights before a ZeroGPU worker can run inference."""
+        with self.lock:
+            if self.model is None:
+                self._load_foundation(self.entries[model_id]['lora_config'], warmup=False)
+
+    def _load_foundation(self, config, *, warmup=True):
         import gc
         import torch
         from voxcpm import VoxCPM
@@ -94,7 +100,7 @@ class InferenceSession:
         # Warm its inference kernels once; never save this initialization waveform.
         import time
         first_reference = next(iter(self.references.values()), None)
-        if first_reference:
+        if warmup and first_reference:
             reference = resolve(first_reference['path'])
             if sha256_file(reference) != first_reference['sha256']:
                 raise ValueError('Reference integrity mismatch during initialization')

@@ -1,6 +1,7 @@
-"""Yuuka TTS Studio: local, queued Gradio inference with a single cached foundation."""
+"""Yuuka TTS Studio runs queued Gradio inference with a shared foundation model."""
 import argparse
 import os
+import re
 from pathlib import Path
 
 from yuuka.models import load_registry, resolve
@@ -61,6 +62,51 @@ INTONATION_LABELS = [
 ]
 
 
+class EnglishControls:
+    """Keep Gradio's English fallback for controls that cache their labels on mount."""
+
+    def __init__(self, app):
+        import gradio as gr
+
+        self.app = app
+        assets = Path(gr.__file__).parent / 'templates' / 'frontend' / 'assets'
+        # Only intercept language packs explicitly listed by the pinned Gradio frontend.
+        self.packs = set()
+        for bundle in assets.glob('i18n-*.js'):
+            self.packs.update(re.findall(
+                r'"\./lang/[^"]+\.json"[^,]+?import\("\./([^"/]+\.js)"\)',
+                bundle.read_text(encoding='utf-8')))
+        if not self.packs:
+            raise RuntimeError('Cannot locate language packs in the installed Gradio version.')
+
+    async def __call__(self, scope, receive, send):
+        _, assets, name = scope.get('path', '').rpartition('/assets/')
+        if scope['type'] == 'http' and scope['method'] == 'GET' and assets and name in self.packs:
+            from starlette.responses import Response
+            # Gradio resolves missing translation keys from its built-in English dictionary.
+            response = Response('export default {};', media_type='text/javascript',
+                                headers={'Cache-Control': 'no-store'})
+            return await response(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
+def english_ui():
+    """Use the same client-side locale handling on desktop and Spaces."""
+    from starlette.middleware import Middleware
+
+    # Language packs load asynchronously. Keep the document language correct for screen readers.
+    return dict(ssr_mode=False, app_kwargs={'middleware': [Middleware(EnglishControls)]}, js="""
+        (() => {
+            const root = document.documentElement;
+            const syncLanguage = () => {
+                if (root.lang !== "en") root.lang = "en";
+            };
+            new MutationObserver(syncLanguage).observe(root, {attributeFilter: ["lang"]});
+            syncLanguage();
+        })();
+    """)
+
+
 def default_model_id(session):
     candidate = session.registry.get('defaults', {}).get('model_id')
     if candidate in session.entries:
@@ -77,7 +123,7 @@ def family_checkpoints(session, family):
     return [(entry['label'], entry['id']) for entry in entries], selected
 
 
-def build_app(session):
+def build_app(session, *, gpu=None):
     import gradio as gr
     families = list(dict.fromkeys(entry['family'] for entry in session.entries.values()))
     references = list(session.references)
@@ -166,7 +212,10 @@ def build_app(session):
         return path, path, str(Path(path).with_suffix('.json')), status, metadata
 
     with gr.Blocks(title='Yuuka TTS Studio', analytics_enabled=False) as app:
-        gr.Markdown('# Yuuka TTS Studio\nJapanese and Indonesian speech, generated locally with VoxCPM2.')
+        subtitle = ('Private ZeroGPU Space. Select Generate speech to request a GPU. '
+                    'Download results before the Space restarts.' if gpu else
+                    'Japanese and Indonesian speech, generated locally with VoxCPM2.')
+        gr.Markdown(f'# Yuuka TTS Studio\n{subtitle}')
         with gr.Row():
             with gr.Column(scale=3):
                 text = gr.Textbox(label='Text', lines=5, placeholder='Enter Japanese or Indonesian text...',
@@ -177,8 +226,11 @@ def build_app(session):
                     checkpoint = gr.Dropdown(initial_choices, value=initial_id, label='Checkpoint')
                 mode = gr.Radio(MODE_LABELS, value='controllable_cloning', label='Generation mode')
                 with gr.Group(visible=True) as ref_group:
+                    if not references:
+                        gr.Markdown('Upload a reference for cloning, or choose Voice Design and enter a voice description.')
                     with gr.Row():
-                        reference = gr.Dropdown(references, value=initial_ref, label='Built-in Yuuka reference')
+                        reference = gr.Dropdown(references, value=initial_ref, label='Built-in Yuuka reference',
+                                                visible=bool(references))
                         custom_reference = gr.Audio(
                             label='Custom reference audio (optional upload)',
                             type='filepath',
@@ -187,6 +239,7 @@ def build_app(session):
                     preview = gr.Audio(
                         value=initial_ref_path,
                         label='Built-in reference preview',
+                        visible=bool(references),
                         interactive=False,
                         type='filepath',
                         buttons=['download'],
@@ -242,7 +295,7 @@ def build_app(session):
         auto_btn.click(apply_auto, [text, language], [style, pace, intonation, style_instruction],
                        queue=False, api_name=False)
         button.click(
-            generate,
+            gpu(generate) if gpu else generate,
             [text, language, checkpoint, reference, custom_reference, prompt_text,
              mode, style, pace, intonation, style_instruction,
              cfg, steps, seed, normalize, max_len],
@@ -252,12 +305,18 @@ def build_app(session):
     return app
 
 
-def main():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--share', action='store_true', help='Create a public Gradio link')
+    parser.add_argument('--server-name', default='127.0.0.1', help='Address for the Gradio server')
     parser.add_argument('--port', type=int, default=7860)
     parser.add_argument('--registry', type=Path, default=PROJECT_ROOT / 'configs/models.json')
     parser.add_argument('--output', type=Path, default=PROJECT_ROOT / 'experiments/studio')
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main():
+    args = parse_args()
     os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', GRADIO_ANALYTICS_ENABLED='False')
     os.environ['GRADIO_TEMP_DIR'] = str(PROJECT_ROOT / 'experiments/studio-cache')
     import torch
@@ -266,7 +325,8 @@ def main():
     session.select(default_model_id(session))
     app = build_app(session)
     app.queue(default_concurrency_limit=1, max_size=16).launch(
-        server_name='127.0.0.1', server_port=args.port, share=False, show_error=True,
+        **english_ui(),
+        server_name=args.server_name, server_port=args.port, share=args.share, show_error=True,
         allowed_paths=[str(session.output_dir)] + [str(resolve(ref['path'])) for ref in session.references.values()],
         blocked_paths=[str(PROJECT_ROOT / name) for name in ('models', '.git', '.venv', 'external')])
 

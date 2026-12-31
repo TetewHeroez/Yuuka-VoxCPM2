@@ -140,18 +140,19 @@ def main():
                 textcoords='offset points', arrowprops={'arrowstyle': '->', 'color': GREEN}, color=GREEN)
     ax.set(title='Training and validation loss', xlabel='Optimizer iteration (log step + 1)', ylabel='Weighted total loss')
     ax.set_ylim(bottom=0); ax.legend(loc='upper right')
-    save(fig, '01-loss', 'Loss training dan validation', 'training',
-         f'{len(train)} titik training dan {len(val)} titik validation asli; garis hanya menghubungkan observasi. '
-         'Training berasal dari batch yang dicatat, bukan rata-rata seluruh epoch. Validation memakai lima klip. '
-         'Checkpoint dipilih dari validation, bukan test. Log step 0 ditampilkan sebagai iterasi 1.')
+    save(fig, '01-loss', 'Training and validation loss', 'training',
+         f'Lines connect {len(train)} training observations and {len(val)} validation observations. '
+         'Each training point represents a logged batch. Validation uses five clips. '
+         'Checkpoint selection uses validation loss and excludes the test set. Log step 0 appears as iteration 1.')
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), layout='constrained')
     for ax, key, title in zip(axes, ['loss/diff', 'loss/stop'], ['Diffusion loss', 'Stop-token loss']):
         ax.plot(x, [r['metrics'][key] for r in train], '-o', color=BLUE, ms=3, label='Train (logged)')
         ax.plot(vx, [r['metrics'][key] for r in val], '-s', color=ORANGE, label='Validation')
         ax.set(title=title, xlabel='Optimizer iteration', ylabel='Loss', ylim=(0, None)); ax.legend()
-    save(fig, '02-components', 'Komponen loss: diffusion dan stop', 'training',
-         'Loss diffusion dan stop-token ditampilkan terpisah agar penurunan total tidak disalahartikan sebagai peningkatan semua aspek suara.')
+    save(fig, '02-components', 'Diffusion and stop-token loss', 'training',
+         'The two curves show which component drives the change in total loss. '
+         'Lower loss alone cannot establish a change in perceived voice quality.')
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), layout='constrained')
     axes[0].plot(x, [r['metrics']['lr'] for r in train], '-o', color=BLUE, ms=4)
@@ -161,9 +162,9 @@ def main():
     axes[1].plot(x, [r['metrics']['grad_norm'] for r in train], '-o', color=GREEN, ms=4)
     axes[1].axhline(receipt['config']['max_grad_norm'], color=ORANGE, linestyle='--', label='Gradient clipping threshold')
     axes[1].set(title='Gradient norm', xlabel='Optimizer iteration', ylabel='L2 norm', ylim=(0, None)); axes[1].legend()
-    save(fig, '03-optimizer', 'Learning rate dan gradien', 'training',
-         'Learning rate sesuai nilai log sesudah scheduler.step(), bukan rekonstruksi learning rate yang dipakai pada setiap update. '
-         'Gradien ditampilkan pada interval log, bersama batas clipping yang dikonfigurasi.')
+    save(fig, '03-optimizer', 'Learning rate and gradient norm', 'training',
+         'The logger records the learning rate after scheduler.step(), so it may differ from the rate used for that update. '
+         'The gradient plot shows the recorded norms and the configured clipping threshold.')
 
     highwater = defaultdict(dict)
     for r in records:
@@ -178,9 +179,9 @@ def main():
     ax.legend(loc='lower right')
     ax.text(.02, .92, f"Final peaks: allocated {peak['peak_allocated_gib']:.2f} GiB · reserved {peak['peak_reserved_gib']:.2f} GiB",
             transform=ax.transAxes, bbox={'facecolor': 'white', 'edgecolor': 'none'})
-    save(fig, '04-memory', 'Peak VRAM sepanjang run', 'training',
-         'Ini peak kumulatif allocator PyTorch, bukan penggunaan VRAM sesaat atau total GPU sistem. '
-         'Tidak ada rekaman utilisasi GPU per langkah untuk dibuatkan grafik.')
+    save(fig, '04-memory', 'Peak GPU memory during training', 'training',
+         'Each point shows the highest GPU memory usage recorded by the PyTorch allocator up to that step. '
+         'The logs do not include instantaneous memory use, system-wide memory use or GPU utilization per step.')
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.8), layout='constrained')
     for label, offset, color, name in [('base', -.17, BLUE, 'Base'), ('adapter', .17, ORANGE, 'LoRA')]:
@@ -202,10 +203,10 @@ def main():
         axes[1].text(pos, bottom+.025, f'{bottom:.3f}', ha='center', weight='bold')
     axes[1].set(title=f"Test mean: {test['relative_change']*100:.1f}% change", xticks=[0, 1], xticklabels=['Base', 'LoRA'], ylabel='Mean loss')
     axes[1].legend(loc='upper right'); axes[1].set_ylim(0, max(test['mean_total_loss'].values())*1.3)
-    save(fig, '05-heldout-test', 'Test sebelum dan sesudah LoRA', 'evaluation',
-         'Lima klip test yang tidak dipakai memilih checkpoint. Titik adalah rata-rata tiga seed noise per klip; '
-         'error bar menunjukkan minimum–maksimum seed, bukan confidence interval. Lima klip tetap lima sampel, bukan 15 sampel independen. '
-         'Kedua kondisi memakai bobot inferensi bf16, sehingga nilainya tidak langsung sebanding dengan log validation saat training.')
+    save(fig, '05-heldout-test', 'Test loss before and after LoRA', 'evaluation',
+         'The five test clips were held out of checkpoint selection. Each point averages three noise seeds for one clip. '
+         'Error bars span the minimum and maximum across seeds. The sample size remains five independent clips. '
+         'Both models used BF16 inference weights, which limits direct comparison with validation logs from training.')
 
     order = list(LABELS)
     asr_table = []
@@ -224,11 +225,12 @@ def main():
         ax.set(title=title, ylabel='Mean utterance error (%)', xticks=range(len(order)), xticklabels=list(LABELS.values()))
         ax.tick_params(axis='x', rotation=30); ax.yaxis.set_major_formatter(PercentFormatter(xmax=100)); ax.legend()
         ax.set_ylim(0, max(1, ax.get_ylim()[1]*1.2))
-    save(fig, '06-asr', 'Diagnostik pelafalan otomatis JP–ID', 'evaluation',
-         'Rata-rata error per ucapan, bukan pooled CER/WER. Tiap referensi/bahasa berisi 10 hasil (5 kalimat × 2 gaya). '
-         'Dua generasi tambahan dari checkpoint akhir tidak dihitung ulang. Normalisasi angka mengikuti benchmark yang sama. '
-         'Sebagian transkripsi Jepang memakai pemeriksaan ulang yang tercatat. Skor ASR bukan skor kemiripan atau naturalness. '
-         '*ASMR 1 tetap kondisi diagnostik; sebelumnya satu hasilnya dinilai belum pasti.')
+    save(fig, '06-asr', 'Japanese and Indonesian transcription errors', 'evaluation',
+         'Each bar averages utterance error rates for ten samples per reference and language (five sentences in two styles). '
+         'The analysis excludes two extra generations from the final checkpoint to avoid double counting. '
+         'It uses the benchmark rules for number normalization and recorded rechecks for some Japanese transcriptions. '
+         'ASR scores do not measure speaker similarity or naturalness. '
+         '*ASMR 1 remains a diagnostic reference because one earlier rating was inconclusive.')
 
     prompts = ['fractions', 'area_question', 'equation', 'take_break', 'check_understanding']
     prompt_labels = ['Fractions', 'Area question', 'Equation', 'Take a break', 'Understanding']
@@ -250,10 +252,11 @@ def main():
             ax.text(j, i, f'{delta[i,j]:+.1f}', ha='center', va='center', fontsize=9,
                     color='white' if abs(delta[i,j]) > bound*.65 else '#1f2937')
     fig.colorbar(im, ax=ax, label='Percentage points (red = higher error, blue = lower error)')
-    save(fig, '07-japanese-errors', 'Perubahan error Jepang per kalimat', 'evaluation',
-         'Sel memetakan satu pasangan audio, bukan uji signifikansi. Merah berarti error ASR meningkat; biru menurun. '
-         'Ada penyebut pecahan Jepang yang terbaca berbeda pada referensi game original; belum dipastikan lewat pendengaran '
-         'apakah berasal dari sintesis atau pengenal ucapan. Semua kondisi tetap speaker Yuuka yang sama.')
+    save(fig, '07-japanese-errors', 'Change in Japanese transcription error by sentence', 'evaluation',
+         'Each cell compares one audio pair. Red indicates a higher error rate and blue indicates a lower one. '
+         'The chart does not test statistical significance. With the original game reference, ASR reported a different '
+         'denominator in a Japanese fraction. Listening is needed to distinguish a synthesis error from an ASR error. '
+         'All references feature the same speaker, Yuuka.')
     pdf.close()
 
     write_csv(out/'training-points.csv', [{'log_step': r['step'], 'iteration': r['step']+1, **r['metrics']} for r in train])
@@ -277,16 +280,36 @@ def main():
         'interpretation': 'Validation and paired test losses decreased; most validation improvement is in stop loss. No perceptual quality claim or extrapolation beyond logged observations.'}
     write_json(out/'report-data.json', data)
     metrics_html = ''.join(f'<div class="metric"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>' for label, value, detail in [
-        ('Training selesai', str(receipt['config']['num_iters'])+' / '+str(receipt['config']['num_iters']), f"{receipt['dataset']['train']['clips']} train · {receipt['dataset']['val']['clips']} validation · {receipt['dataset']['test']['clips']} test"),
-        ('Validation loss', f'{total_val[0]:.3f} → {total_val[-1]:.3f}', f'{validation_change:.1f}% pada lima observasi validation'),
-        ('Test mean loss', f'{test["relative_change"]*100:.1f}%', '5 klip · 3 seed noise berpasangan'),
-        ('Peak alokasi CUDA', f'{peak["peak_allocated_gib"]:.2f} GiB', f'Reserved {peak["peak_reserved_gib"]:.2f} GiB')])
+        ('Completed updates', str(receipt['config']['num_iters'])+' / '+str(receipt['config']['num_iters']), f"{receipt['dataset']['train']['clips']} train · {receipt['dataset']['val']['clips']} validation · {receipt['dataset']['test']['clips']} test"),
+        ('Validation loss', f'{total_val[0]:.3f} → {total_val[-1]:.3f}', f'{validation_change:.1f}% across {len(val)} validation observations'),
+        ('Change in mean test loss', f'{test["relative_change"]*100:.1f}%', '5 clips · 3 paired noise seeds'),
+        ('Peak CUDA allocation', f'{peak["peak_allocated_gib"]:.2f} GiB', f'Reserved {peak["peak_reserved_gib"]:.2f} GiB')])
     cards = []
     for chart in charts:
         image = base64.b64encode((out/chart['png']).read_bytes()).decode()
         cards.append('<section class="chart" data-group="'+chart['category']+'" id="'+chart['id']+'"><div class="charthead"><h2>'+html.escape(chart['title'])+'</h2><span>'+
             '<a href="'+chart['png']+'" download>PNG</a> · <a href="'+chart['svg']+'" download>SVG</a></span></div><img src="data:image/png;base64,'+image+'" alt="'+html.escape(chart['title'])+'"><p>'+html.escape(chart['note'])+'</p></section>')
-    page = '''<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yuuka · Training report</title><style>:root{color-scheme:dark}body{max-width:1180px;margin:32px auto;padding:0 22px;background:#101522;color:#eef3fb;font:16px/1.65 system-ui}h1{font-size:34px;margin-bottom:8px}h2{font-size:22px}.sub,p small{color:#b8c6d9}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.metric,.note,.chart{background:#1c273a;border-radius:14px;padding:20px;margin:18px 0}.metric{display:flex;flex-direction:column;gap:6px;margin-bottom:0}.metric strong{font-size:25px}.metric small{color:#b8c6d9}.note{border-left:4px solid #53c8a0}.charthead{display:flex;align-items:center;justify-content:space-between;gap:16px}.chart img{width:100%;height:auto;background:white;border-radius:8px}.chart p{color:#c4d1e2}a{color:#b8d5ff}nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:22px 0}button{font:inherit;padding:8px 18px;border:1px solid #6d83a4;border-radius:9px;background:transparent;color:white;cursor:pointer}button.active{background:#315791}.chart[hidden]{display:none}footer{color:#b8c6d9;padding:20px 0}.chart:target{outline:2px solid #b8d5ff}@media(max-width:850px){.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){.metrics{grid-template-columns:1fr}.charthead{display:block}h1{font-size:28px}.chart{padding:12px}}@media print{:root{color-scheme:light}body{background:white;color:black;max-width:none}.chart,.metric,.note{background:white;color:black}.chart p,footer,.sub{color:#333}.chart{break-inside:avoid;page-break-inside:avoid}.chart[hidden]{display:block}nav,.charthead span{display:none}}</style></head><body><p class="sub">YUUKA · LAPORAN TRAINING LOKAL</p><h1>LoRA utama: proses dan hasil evaluasi</h1><p class="sub">''' + html.escape(run.name) + ''' · seed 42 · satu speaker Yuuka · seluruh grafik berasal dari log dan evaluasi yang tersimpan.</p><div class="metrics">''' + metrics_html + '''</div><div class="note"><strong>Cara membaca hasilnya</strong><p>Loss validation dan test turun. Sekitar ''' + f'{stop_share:.1f}%' + ''' dari penurunan total validation berasal dari komponen stop-token. Ini tidak otomatis berarti kemiripan atau naturalness meningkat. Grafik hanya menunjukkan titik log yang tersedia; tidak ada accuracy klasifikasi atau skor pendengar yang dibuat-buat.</p><p>Subset train berisi 41 klip hasil penyaringan otomatis; 9 di antaranya diperiksa satu per satu. Dua generasi tambahan checkpoint akhir dikeluarkan dari agregat ASR agar sampel tidak dihitung ganda.</p></div><nav aria-label="Filter grafik"><button class="active" data-filter="all">Semua grafik</button><button data-filter="training">Proses training</button><button data-filter="evaluation">Evaluasi</button><a href="training-report.pdf" download>Unduh PDF (7 halaman)</a> · <a href="report-data.json">Data & provenance</a></nav>''' + ''.join(cards) + '''<footer>Data mentah: <a href="training-points.csv" download>Training CSV</a> · <a href="validation-points.csv" download>Validation CSV</a> · <a href="test-observations.csv" download>Test CSV</a> · <a href="asr-summary.csv" download>ASR ringkasan</a> · <a href="asr-paired.csv" download>ASR per pasangan</a><p>Laporan ini tidak menjalankan ulang training atau inferensi. PNG tertanam dalam halaman agar tetap terlihat saat dibuka secara lokal. File PDF, SVG, dan CSV berada di folder laporan yang sama.</p></footer><script>document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chart').forEach(c=>c.hidden=b.dataset.filter!=='all'&&c.dataset.group!==b.dataset.filter);document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));}));</script></body></html>'''
+    page = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yuuka · Training report</title><style>:root{color-scheme:dark}body{max-width:1180px;margin:32px auto;padding:0 22px;background:#101522;color:#eef3fb;font:16px/1.65 system-ui}h1{font-size:34px;margin-bottom:8px}h2{font-size:22px}.sub,p small{color:#b8c6d9}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.metric,.note,.chart{background:#1c273a;border-radius:14px;padding:20px;margin:18px 0}.metric{display:flex;flex-direction:column;gap:6px;margin-bottom:0}.metric strong{font-size:25px}.metric small{color:#b8c6d9}.note{border-left:4px solid #53c8a0}.charthead{display:flex;align-items:center;justify-content:space-between;gap:16px}.chart img{width:100%;height:auto;background:white;border-radius:8px}.chart p{color:#c4d1e2}a{color:#b8d5ff}nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:22px 0}button{font:inherit;padding:8px 18px;border:1px solid #6d83a4;border-radius:9px;background:transparent;color:white;cursor:pointer}button.active{background:#315791}.chart[hidden]{display:none}footer{color:#b8c6d9;padding:20px 0}.chart:target{outline:2px solid #b8d5ff}@media(max-width:850px){.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){.metrics{grid-template-columns:1fr}.charthead{display:block}h1{font-size:28px}.chart{padding:12px}}@media print{:root{color-scheme:light}body{background:white;color:black;max-width:none}.chart,.metric,.note{background:white;color:black}.chart p,footer,.sub{color:#333}.chart{break-inside:avoid;page-break-inside:avoid}.chart[hidden]{display:block}nav,.charthead span{display:none}}</style></head><body>
+<p class="sub">YUUKA · LOCAL TRAINING REPORT</p>
+<h1>Main LoRA run and evaluation</h1>
+<p class="sub">''' + html.escape(run.name) + ''' · Seed 42 · One speaker (Yuuka) · All charts use saved logs and evaluations.</p>
+<div class="metrics">''' + metrics_html + '''</div>
+<div class="note"><strong>How to read the results</strong>
+<p>Validation and test loss decreased. The stop-token component accounted for about ''' + f'{stop_share:.1f}%' + '''
+of the drop in total validation loss. Listening tests are needed to assess speaker similarity and naturalness.
+The charts show recorded observations only. The logs contain no classification accuracy or listener scores.</p>
+<p>Automated screening selected 41 training clips. Nine also received individual review.
+The ASR summary excludes two extra generations from the final checkpoint to avoid double counting.</p></div>
+<nav aria-label="Filter charts"><button class="active" data-filter="all">All charts</button>
+<button data-filter="training">Training</button><button data-filter="evaluation">Evaluation</button>
+<a href="training-report.pdf" download>Download PDF (7 pages)</a> · <a href="report-data.json">Data and sources</a></nav>
+''' + ''.join(cards) + '''
+<footer>Raw data · <a href="training-points.csv" download>Training CSV</a> ·
+<a href="validation-points.csv" download>Validation CSV</a> · <a href="test-observations.csv" download>Test CSV</a> ·
+<a href="asr-summary.csv" download>ASR summary</a> · <a href="asr-paired.csv" download>ASR by pair</a>
+<p>This report uses saved results without rerunning training or inference. The page embeds PNG charts for offline viewing.
+The PDF, SVG and CSV files are in the same directory as this report.</p></footer>
+<script>document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chart').forEach(c=>c.hidden=b.dataset.filter!=='all'&&c.dataset.group!==b.dataset.filter);document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));}));</script></body></html>'''
     with (out/'index.html').open('x', encoding='utf-8') as f:
         f.write(page)
     print(json.dumps({'report': str(out/'index.html'), 'figures': len(charts), 'train_points': len(train),

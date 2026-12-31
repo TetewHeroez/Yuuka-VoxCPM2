@@ -12,6 +12,8 @@ An experimental Japanese and Indonesian TTS project built on VoxCPM2 for Hayase 
 
 ## Yuuka TTS Studio
 
+For a Colab T4, open the [Studio notebook](notebooks/colab_studio.ipynb) and follow the [Google Drive setup](docs/studio.md#google-colab-and-drive). The notebook downloads VoxCPM2 to the runtime and reads optional adapters and WAVs from Drive.
+
 After setting up Python 3.11, downloading the VoxCPM2 weights, and adding local reference audio (see [docs/deployment.md](docs/deployment.md)), run from the repository root:
 
 ```powershell
@@ -46,7 +48,7 @@ Raw audio, datasets, model weights, and training checkpoints are excluded from G
 | [`yuuka/`](yuuka/) | Dataset, training, inference, evaluation, and reporting modules |
 | [`scripts/`](scripts/) | CLI entry points, including compatible legacy script names |
 | [`configs/`](configs/) | Source selection, benchmark prompts, training recipes, and model registry |
-| [`notebooks/`](notebooks/) | Read-only dataset and training-log exploration |
+| [`notebooks/`](notebooks/) | Colab Studio launcher and read-only analysis of datasets and training logs |
 | [`tests/`](tests/) | Compatibility, preservation, and adapter-switching tests |
 | [`docs/deployment.md`](docs/deployment.md) | Environment setup, dataset workflow, inference, and training guide |
 | [`docs/architecture.md`](docs/architecture.md) | Directory layout and legacy CLI compatibility |

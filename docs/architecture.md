@@ -10,7 +10,7 @@ Yuuka-VoxCPM2/
     evaluation/    matched generation, ASR diagnostics, listening pages, local serving
     inference.py   batch inference and the cached interactive inference session
     prosody.py     style/pace/intonation presets and offline JP/ID auto-prosody
-    models.py      read-only inventory and registry lookup
+    models.py      experiment inventory and portable inference registry builder
     studio.py      Gradio interface
     runtime.py     paths, pinned versions, environment checks
     hardware.py    hardware preflight
@@ -18,7 +18,7 @@ Yuuka-VoxCPM2/
     reporting.py   saved-log plots and reports
   scripts/         thin executable entry points; legacy commands remain usable
   configs/         flat source, benchmark, model registry, and training configurations
-  notebooks/       read-only dataset and training-log exploration
+  notebooks/       Colab Studio launcher and read-only analysis notebooks
   tests/           CPU compatibility, preservation, and switching checks
   docs/            deployment, architecture, and Studio guides
   data/            local audio and annotation history (ignored by Git)
@@ -29,6 +29,8 @@ Yuuka-VoxCPM2/
 ```
 
 Each subpackage groups cooperating operations for one workflow. Smaller shared utilities stay as single modules under `yuuka/`.
+
+The [Colab launcher](../notebooks/colab_studio.ipynb) updates the checkout, installs the pinned upstream source and downloads the foundation to the VM. It calls `yuuka.models` to index Drive assets, then runs the same `scripts/studio.py` entry point as the desktop. The generated registry lives outside the checkout. See [Google Colab and Drive](studio.md#google-colab-and-drive).
 
 ## Legacy CLI and path compatibility
 
@@ -60,6 +62,6 @@ Historical experiment outputs stay under `experiments/voxcpm2/` so stored paths,
 - PyAV and `faster-whisper` are imported lazily so CPU transcription dependencies are not required to launch Studio.
 - `configs/lora-maximum.yaml` records the completed Maximum run recipe. Training requires an explicit `--execute` flag and a fresh run directory.
 - Dataset recovery helpers in `yuuka/data/curation.py` accept explicit input and output paths and do not run at import time.
-- Notebooks read saved artifacts only. Report generators require a new output directory and refuse to overwrite existing reports.
+- The two analysis notebooks read saved artifacts only. The Colab launcher can save generated audio to Drive. Report generators require a new output directory and refuse to overwrite existing reports.
 
 Run the CPU test suite with `python -m unittest discover -s tests -v`. GPU verification generates new WAVs explicitly through `InferenceSession`.
